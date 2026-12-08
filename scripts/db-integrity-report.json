@@ -1,0 +1,73 @@
+{
+ "orphans": [
+  {
+   "table": "Profile",
+   "fk": "userId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Business",
+   "fk": "ownerId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Job",
+   "fk": "employerId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Directory",
+   "fk": "ownerId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "UserSession",
+   "fk": "userId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Payment",
+   "fk": "userId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Membership",
+   "fk": "userId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Notification",
+   "fk": "userId",
+   "parent": "User",
+   "count": 0
+  },
+  {
+   "table": "Favourite",
+   "fk": "userId",
+   "parent": "User",
+   "count": 0
+  }
+ ],
+ "expiredOtpsBefore": 23,
+ "deletedOtps": null,
+ "errors": [],
+ "finalCounts": [
+  {
+   "users": 4,
+   "otps": 0,
+   "sessions": 8,
+   "favourites": 0,
+   "payments": 0,
+   "memberships": 0,
+   "notifications": 8
+  }
+ ],
+ "orphanTotal": 0
+}

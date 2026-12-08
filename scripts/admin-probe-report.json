@@ -1,0 +1,435 @@
+{
+ "base": "https://bandhan-sahu-connect.vercel.app",
+ "totalProbes": 61,
+ "errors": [],
+ "errorCount": 0,
+ "results": [
+  {
+   "kind": "admin-auth",
+   "route": "/api/admin/approvals",
+   "probed": "/api/admin/approvals",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/admin/dashboard",
+   "probed": "/api/admin/dashboard",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/admin/roles",
+   "probed": "/api/admin/roles",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/admin/security",
+   "probed": "/api/admin/security",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/admin/users",
+   "probed": "/api/admin/users",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/advertisements",
+   "probed": "/api/v1/admin/advertisements",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ai-approval",
+   "probed": "/api/v1/admin/ai-approval",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/analytics",
+   "probed": "/api/v1/admin/analytics",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/approvals",
+   "probed": "/api/v1/admin/approvals",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/audit-logs",
+   "probed": "/api/v1/admin/audit-logs",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/bootstrap",
+   "probed": "/api/v1/admin/bootstrap",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/bulk-notifications",
+   "probed": "/api/v1/admin/bulk-notifications",
+   "code": 405,
+   "status": "WARN"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/business",
+   "probed": "/api/v1/admin/business",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/campaigns",
+   "probed": "/api/v1/admin/campaigns",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/connect",
+   "probed": "/api/v1/admin/connect",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/connect/[id]",
+   "probed": "/api/v1/admin/connect/sample-id",
+   "code": 405,
+   "status": "WARN"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/dashboard",
+   "probed": "/api/v1/admin/dashboard",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/directory",
+   "probed": "/api/v1/admin/directory",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/gotras",
+   "probed": "/api/v1/admin/gotras",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/init",
+   "probed": "/api/v1/admin/init",
+   "code": 405,
+   "status": "WARN"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/jobs",
+   "probed": "/api/v1/admin/jobs",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/matrimony",
+   "probed": "/api/v1/admin/matrimony",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/membership",
+   "probed": "/api/v1/admin/membership",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/advertisements",
+   "probed": "/api/v1/admin/ops/advertisements",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/advertisements/[id]",
+   "probed": "/api/v1/admin/ops/advertisements/sample-id",
+   "code": 404,
+   "status": "WARN"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/ai-operations",
+   "probed": "/api/v1/admin/ops/ai-operations",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/analytics",
+   "probed": "/api/v1/admin/ops/analytics",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/audit",
+   "probed": "/api/v1/admin/ops/audit",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/backups",
+   "probed": "/api/v1/admin/ops/backups",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/business",
+   "probed": "/api/v1/admin/ops/business",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/dashboard",
+   "probed": "/api/v1/admin/ops/dashboard",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/directory",
+   "probed": "/api/v1/admin/ops/directory",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/health",
+   "probed": "/api/v1/admin/ops/health",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/jobs",
+   "probed": "/api/v1/admin/ops/jobs",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/matrimony",
+   "probed": "/api/v1/admin/ops/matrimony",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/media-security",
+   "probed": "/api/v1/admin/ops/media-security",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/membership",
+   "probed": "/api/v1/admin/ops/membership",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/notifications",
+   "probed": "/api/v1/admin/ops/notifications",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/observability",
+   "probed": "/api/v1/admin/ops/observability",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/offers",
+   "probed": "/api/v1/admin/ops/offers",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/reports",
+   "probed": "/api/v1/admin/ops/reports",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/revenue",
+   "probed": "/api/v1/admin/ops/revenue",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/scheduled-tasks",
+   "probed": "/api/v1/admin/ops/scheduled-tasks",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/settings",
+   "probed": "/api/v1/admin/ops/settings",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/users",
+   "probed": "/api/v1/admin/ops/users",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/ops/users/[id]",
+   "probed": "/api/v1/admin/ops/users/sample-id",
+   "code": 404,
+   "status": "WARN"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/otp/recent",
+   "probed": "/api/v1/admin/otp/recent",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/payments",
+   "probed": "/api/v1/admin/payments",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/payments/[id]",
+   "probed": "/api/v1/admin/payments/sample-id",
+   "code": 405,
+   "status": "WARN"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/reports",
+   "probed": "/api/v1/admin/reports",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/reports/export",
+   "probed": "/api/v1/admin/reports/export",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/revenue",
+   "probed": "/api/v1/admin/revenue",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/roles",
+   "probed": "/api/v1/admin/roles",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/security",
+   "probed": "/api/v1/admin/security",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/settings",
+   "probed": "/api/v1/admin/settings",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/showcase",
+   "probed": "/api/v1/admin/showcase",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/stats",
+   "probed": "/api/v1/admin/stats",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/admin/users",
+   "probed": "/api/v1/admin/users",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/ai/admin-copilot",
+   "probed": "/api/v1/ai/admin-copilot",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/ai/admin/moderation",
+   "probed": "/api/v1/ai/admin/moderation",
+   "code": 200,
+   "status": "OK"
+  },
+  {
+   "kind": "admin-auth",
+   "route": "/api/v1/ai/admin/providers",
+   "probed": "/api/v1/ai/admin/providers",
+   "code": 200,
+   "status": "OK"
+  }
+ ]
+}
