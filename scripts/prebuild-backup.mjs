@@ -14,6 +14,15 @@ async function main() {
   const startedAt = new Date()
   console.log('[BACKUP] Starting pre-migration database backup...')
 
+  // Guard: without DATABASE_URL (e.g. a local build) Prisma cannot connect and
+  // every table would fail with datasource-validation errors. Skip cleanly —
+  // Vercel builds inject DATABASE_URL automatically, and the migration that
+  // follows is additive-only, so skipping the backup locally is always safe.
+  if (!process.env.DATABASE_URL) {
+    console.log('[BACKUP] SKIP — DATABASE_URL not set in this environment (local build). Vercel injects it automatically; migration is additive-only, so no backup is needed here.')
+    return
+  }
+
   const dump = {
     meta: {
       generatedAt: startedAt.toISOString(),
