@@ -1,0 +1,594 @@
+{
+ "base": "https://bandhan-sahu-connect.vercel.app",
+ "ts": "1796817188",
+ "state": {
+  "district_id": null,
+  "biz_plan": "MONTHLY",
+  "u1_id": null,
+  "p1": "cmxg2kbzd001slb078q8d6vi1",
+  "b1": null,
+  "d1": "cmxg2kcx1001ylb07hgioukd2",
+  "j1": null,
+  "pay1": "cmxg2kdgs0022lb07x2v6xzsh",
+  "u2_id": null,
+  "p2": "cmxg2kfwl002xlb076cekixh5"
+ },
+ "results": [
+  {
+   "id": "A01",
+   "desc": "Homepage खुलती है (200, HTML)",
+   "status": "PASS",
+   "detail": "status=200 bytes=50384"
+  },
+  {
+   "id": "A02",
+   "desc": "Homepage सांख्यिकी API वास्तविक DB संख्याएँ देती है",
+   "status": "PASS",
+   "detail": "status=200 data={\"totalMembers\": 6, \"activeUsers\": 6, \"matrimonyProfiles\": 0, \"activeJobs\": 5, \"activeBusiness\": 5, \"activeDirectory\": 3"
+  },
+  {
+   "id": "A03",
+   "desc": "गेस्ट: वैवाहिक खोज सूची खुलती है",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmxg2hjp0000olb078g4jk7fx\", \"firstName\": \"E2E\", \"lastNa"
+  },
+  {
+   "id": "A04",
+   "desc": "गेस्ट: व्यापार निर्देशिका सूची",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A05",
+   "desc": "गेस्ट: नौकरी सूची",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A06",
+   "desc": "गेस्ट: संगठन निर्देशिका सूची",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A07",
+   "desc": "गेस्ट: प्रीमियम शोकेस",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A08",
+   "desc": "गेस्ट: गोत्र सूची",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A09",
+   "desc": "गेस्ट: स्थान (जिला/तहसील) सूची",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A10",
+   "desc": "गेस्ट: सदस्यता मूल्य सूची",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A11",
+   "desc": "गेस्ट: सार्वजनिक कॉन्फ़िग",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "A12",
+   "desc": "पंजीकरण: छोटा पासवर्ड अस्वीकृत (400)",
+   "status": "PASS",
+   "detail": "status=400 body={\"success\": false, \"error\": \"Password must be at least 8 characters\"}"
+  },
+  {
+   "id": "A13",
+   "desc": "पंजीकरण: अमान्य श्रेणी अस्वीकृत (400)",
+   "status": "PASS",
+   "detail": "status=400"
+  },
+  {
+   "id": "A14",
+   "desc": "लॉगिन: गलत पासवर्ड अस्वीकृत (401)",
+   "status": "PASS",
+   "detail": "status=401"
+  },
+  {
+   "id": "A15",
+   "desc": "गेस्ट: admin API पहुँच बंद (401)",
+   "status": "PASS",
+   "detail": "status=401"
+  },
+  {
+   "id": "A16",
+   "desc": "बूटस्ट्रैप: खाली secret अस्वीकृत",
+   "status": "PASS",
+   "detail": "status=403"
+  },
+  {
+   "id": "A17",
+   "desc": "admin/init: बिना अधिकार निर्माण अस्वीकृत",
+   "status": "PASS",
+   "detail": "status=401"
+  },
+  {
+   "id": "B01",
+   "desc": "सुपर-एडमिन लॉगिन सफल",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"user\": {\"id\": \"cmw39hztx0002l507mnslwfqz\", \"email\": \"vedpackagingindustr"
+  },
+  {
+   "id": "B02",
+   "desc": "USER-1 पंजीकरण सफल",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"userId\": \"cmxg2kb3d001clb07p0q26twk\", \"status\": \"ACTIVE\", \"otpDelivered\": false, \"message\": "
+  },
+  {
+   "id": "B03",
+   "desc": "ईमानदार डिलीवरी: बिना RESEND_API_KEY register का otpDelivered=false",
+   "status": "PASS",
+   "detail": "otpDelivered=False"
+  },
+  {
+   "id": "B04",
+   "desc": "USER-1 सीधा पासवर्ड-लॉगिन → सत्र-टोकन (auto-login प्रवाह)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"user\": {\"id\": \"cmxg2kb3d001clb07p0q26twk\", \"email\": \"e2e.flow.u1.1796817"
+  },
+  {
+   "id": "B05",
+   "desc": "गलत OTP अस्वीकृत",
+   "status": "PASS",
+   "detail": "status=400"
+  },
+  {
+   "id": "B06",
+   "desc": "USER-1 /auth/me पहचान सही",
+   "status": "FAIL",
+   "detail": "status=200 email=None"
+  },
+  {
+   "id": "B07",
+   "desc": "USER-1 वैवाहिक प्रोफ़ाइल बनाई (स्वीकृति हेतु भेजी)",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"profile\": {\"id\": \"cmxg2kbzd001slb078q8d6vi1\", \"profileId\": \"cmxg2kb3r001elb0707ffj1sj\", \"status\": \"PENDING_APPRO"
+  },
+  {
+   "id": "B08",
+   "desc": "USER-1 अपनी प्रोफ़ाइल देख सकता है",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "B09",
+   "desc": "USER-1 प्रोफ़ाइल संपादन (PATCH) सफल",
+   "status": "FAIL",
+   "detail": "status=405 body={}"
+  },
+  {
+   "id": "B10",
+   "desc": "USER-1 व्यापार पंजीकृत किया",
+   "status": "FAIL",
+   "detail": "status=500 body={\"success\": false, \"error\": \"Failed to create business\"}"
+  },
+  {
+   "id": "B11",
+   "desc": "USER-1 अपने व्यापार प्रबंधन सूची में दिखे",
+   "status": "FAIL",
+   "detail": "status=200"
+  },
+  {
+   "id": "B12",
+   "desc": "USER-1 संगठन पंजीकृत किया",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"directory\": {\"id\": \"cmxg2kcx1001ylb07hgioukd2\", \"ownerId\": \"cmxg2kb3d001clb07p0q26twk\", \"nam"
+  },
+  {
+   "id": "B13",
+   "desc": "USER-1 (नियोक्ता) नौकरी पोस्ट की",
+   "status": "FAIL",
+   "detail": "status=400 body={\"success\": false, \"error\": \"Job ID is required\"}"
+  },
+  {
+   "id": "B14",
+   "desc": "भुगतान QR GET (auth) संरचित",
+   "status": "FAIL",
+   "detail": "status=405"
+  },
+  {
+   "id": "B15",
+   "desc": "भुगतान QR बना (मॉड्यूल BUSINESS, योजना MONTHLY) — राशि सर्वर-निर्धारित",
+   "status": "FAIL",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"paymentId\": \"cmxg2kdgs0022lb07x2v6xzsh\", \"amount\": 900, \"currency\": \"INR\", \"planName\": \"MONTHLY\", \"planLabel\": \""
+  },
+  {
+   "id": "B16",
+   "desc": "भुगतान UTR जमा (PENDING स्थिति)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"paymentId\": \"cmxg2kdgs0022lb07x2v6xzsh\", \"status\": \"PENDING\", \"message\": \"UTR submitted. Adm"
+  },
+  {
+   "id": "B17",
+   "desc": "निःशुल्क परीक्षण (trial) सक्रिय",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"subscription\": {\"id\": \"cmxg2ke1n002clb07p7knfrer\", \"userId\": \"cmxg2kb3d001clb07p0q26twk\", \"m"
+  },
+  {
+   "id": "B18",
+   "desc": "सदस्यता स्थिति दिखे",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "B19",
+   "desc": "सूचनाएँ खुलें",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "B20",
+   "desc": "खाता प्रोफ़ाइल दिखे",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "B21",
+   "desc": "खाता प्रोफ़ाइल संपादन",
+   "status": "FAIL",
+   "detail": "status=405 body={}"
+  },
+  {
+   "id": "B22",
+   "desc": "मीडिया अपलोड: बिना फ़ाइल स्पष्ट त्रुटि (500 नहीं)",
+   "status": "FAIL",
+   "detail": "status=503"
+  },
+  {
+   "id": "B23",
+   "desc": "USER-2 पंजीकरण सफल",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"userId\": \"cmxg2kf7z002hlb07lwxrsu4c\", \"status\": \"ACTIVE\", \"otpDelivered\": false, \"message\": "
+  },
+  {
+   "id": "B24",
+   "desc": "USER-2 सीधा पासवर्ड-लॉगिन → सत्र",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "B26",
+   "desc": "USER-2 वैवाहिक प्रोफ़ाइल बनाई",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"profile\": {\"id\": \"cmxg2kfwl002xlb076cekixh5\", \"profileId\": \"cmxg2kf8d002jlb073y8fvrf4\", \"sta"
+  },
+  {
+   "id": "C01",
+   "desc": "गेस्ट खोज में लंबित (PENDING) E2E प्रोफ़ाइल छिपी रहें",
+   "status": "PASS",
+   "detail": "leak-check p1=False p2=False"
+  },
+  {
+   "id": "D01",
+   "desc": "एडमिन: USER-1 वैवाहिक प्रोफ़ाइल APPROVE",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"matrimonyProfile\": {\"id\": \"cmxg2kbzd001slb078q8d6vi1\", \"profileId\": \"cmxg2kb3r001elb0707ffj1"
+  },
+  {
+   "id": "D02",
+   "desc": "एडमिन: USER-2 वैवाहिक प्रोफ़ाइल APPROVE",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "D03",
+   "desc": "स्वीकृति के बाद गेस्ट खोज में प्रोफ़ाइल दिखे (E2E श्रृंखला)",
+   "status": "FAIL",
+   "detail": "not visible; status=200"
+  },
+  {
+   "id": "D06",
+   "desc": "एडमिन: संगठन APPROVE",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "D07",
+   "desc": "गेस्ट संगठन सूची में दिखे",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "D12",
+   "desc": "USER-1: USER-2 प्रोफ़ाइल पसंद (favourite)",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"favourite\": {\"id\": \"cmxg2khc0003dlb072h7llx5a\", \"userId\": \"cmxg2kb3d001c"
+  },
+  {
+   "id": "D13",
+   "desc": "पसंद सूची में दिखे",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "D14",
+   "desc": "USER-1 → USER-2 संपर्क निवेदन",
+   "status": "PASS",
+   "detail": "status=201 body={\"success\": true, \"data\": {\"contact\": {\"id\": \"cmxg2khsd003hlb0753mnxvmv\", \"senderId\": \"cmxg2kb3d001clb07p0q26twk\", \"rece"
+  },
+  {
+   "id": "D15",
+   "desc": "एडमिन: संपर्क निवेदन पैनल दिखे",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "E01",
+   "desc": "एडमिन GET एडमिन डैशबोर्ड (dashboard)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"users\": {\"total\": 8, \"active\": 8, \"pending\": 0, \"blocked\": 0}, \"content\""
+  },
+  {
+   "id": "E02",
+   "desc": "एडमिन GET एडमिन आँकड़े (stats)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"users\": {\"total\": 8, \"active\": 8, \"pending\": 0, \"today\": 4}, \"matrimony\""
+  },
+  {
+   "id": "E03",
+   "desc": "एडमिन GET एडमिन विश्लेषण (analytics)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"period\": \"30d\", \"startDate\": \"2026-11-09T11:53:22.643Z\", \"totalRegistrat"
+  },
+  {
+   "id": "E04",
+   "desc": "एडमिन GET सदस्य प्रबंधन सूची (users)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmxg2kf7z002hlb07lwxrsu4c\", \"email\": \"e2e.flow.u2.17968"
+  },
+  {
+   "id": "E05",
+   "desc": "एडमिन GET स्वीकृति कतार (approvals)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"approvals\": [], \"pagination\": {\"page\": 1, \"limit\": 20, \"total\": 0, \"tota"
+  },
+  {
+   "id": "E06",
+   "desc": "एडमिन GET वैवाहिक मॉडरेशन सूची (matrimony)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmxg2kfwl002xlb076cekixh5\", \"profileId\": \"cmxg2kf8d002j"
+  },
+  {
+   "id": "E07",
+   "desc": "एडमिन GET व्यापार मॉडरेशन (business)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmvax9fbl0009tm5x64i5rqjj\", \"ownerId\": \"cmvakcklu0000o6"
+  },
+  {
+   "id": "E08",
+   "desc": "एडमिन GET नौकरी मॉडरेशन (jobs)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmvax9g2p000jtm5xolsqeub4\", \"employerId\": \"cmvakcklu000"
+  },
+  {
+   "id": "E09",
+   "desc": "एडमिन GET संगठन मॉडरेशन (directory)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmxg2kcx1001ylb07hgioukd2\", \"ownerId\": \"cmxg2kb3d001clb"
+  },
+  {
+   "id": "E10",
+   "desc": "एडमिन GET भुगतान पैनल (payments)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [{\"id\": \"cmxg2kdgs0022lb07x2v6xzsh\", \"userId\": \"cmxg2kb3d001clb0"
+  },
+  {
+   "id": "E11",
+   "desc": "एडमिन GET राजस्व पैनल (revenue)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"categories\": [{\"key\": \"MATRIMONY_PREMIUM\", \"label\": \"Matrimony\", \"totalR"
+  },
+  {
+   "id": "E12",
+   "desc": "एडमिन GET ऑडिट लॉग (audit-logs)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"logs\": [{\"id\": \"cmxg2kht4003llb07s5lgqzkf\", \"userId\": \"cmxg2kb3d001clb07"
+  },
+  {
+   "id": "E13",
+   "desc": "एडमिन GET प्लेटफ़ॉर्म सेटिंग (settings)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"configs\": []}}"
+  },
+  {
+   "id": "E14",
+   "desc": "एडमिन GET गोत्र प्रबंधन (gotras)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"gotras\": [{\"id\": \"cmvax6ztu000wtm49gwsyb5mb\", \"name\": \"Agastya\", \"slug\":"
+  },
+  {
+   "id": "E15",
+   "desc": "एडमिन GET शोकेस प्रबंधन (showcase)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"monthKey\": \"2026-12\", \"items\": []}}"
+  },
+  {
+   "id": "E16",
+   "desc": "एडमिन GET रिपोर्ट पैनल (reports)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"items\": [], \"page\": 1, \"limit\": 20, \"total\": 0, \"totalPages\": 0}}"
+  },
+  {
+   "id": "E17",
+   "desc": "एडमिन GET सुरक्षा पैनल (security)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"events\": [{\"id\": \"cmxg2kaf30013lb07bd7lhlkh\", \"userId\": null, \"eventType"
+  },
+  {
+   "id": "E18",
+   "desc": "एडमिन GET भूमिका प्रबंधन (roles)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"roles\": [{\"id\": \"cmvax6w6g0000tm49w6nlyaje\", \"name\": \"SUPER_ADMIN\", \"dis"
+  },
+  {
+   "id": "E19",
+   "desc": "एडमिन GET विज्ञापन प्रबंधन (advertisements)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"advertisements\": [], \"summary\": {\"total\": 0, \"active\": 0, \"totalImpressi"
+  },
+  {
+   "id": "E20",
+   "desc": "एडमिन GET सदस्यता पैनल (membership)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"memberships\": [], \"plans\": [{\"id\": \"cmvaxa845000dtm6r7794etxw\", \"name\": "
+  },
+  {
+   "id": "E21",
+   "desc": "एडमिन GET OPS डैशबोर्ड (dashboard)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"matrimony\": {\"totalProfiles\": 2, \"pendingApproval\": 0, \"approved\": 2, \"r"
+  },
+  {
+   "id": "E22",
+   "desc": "एडमिन GET OPS स्वास्थ्य (health)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"status\": \"DEGRADED\", \"timestamp\": \"2026-12-09T11:53:27.616Z\", \"checks\": "
+  },
+  {
+   "id": "E23",
+   "desc": "एडमिन GET OPS ऑडिट (audit)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"logs\": [{\"id\": \"cmxg2kht4003llb07s5lgqzkf\", \"userId\": \"cmxg2kb3d001clb07"
+  },
+  {
+   "id": "E24",
+   "desc": "एडमिन सूची में नया परीक्षण सदस्य दिखे",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "E25",
+   "desc": "सुपर-एडमिन: रिपोर्ट निर्यात",
+   "status": "FAIL",
+   "detail": "status=0"
+  },
+  {
+   "id": "E26",
+   "desc": "एडमिन: भुगतान मंज़ूर (आणविक स्वीकृति)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"paymentId\": \"cmxg2kdgs0022lb07x2v6xzsh\", \"status\": \"APPROVED\", \"receiptNo\": \"BH-20261209-479"
+  },
+  {
+   "id": "E27",
+   "desc": "भुगतान मंज़ूरी के बाद USER-1 सदस्यता अपग्रेड दिखे",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"subscriptions\": [{\"id\": \"cmxg2knh2003plb075z0afevd\", \"userId\": \"cmxg2kb3d001clb07p0q26twk\", "
+  },
+  {
+   "id": "F01",
+   "desc": "सामान्य सदस्य → admin/users अस्वीकृत (403)",
+   "status": "PASS",
+   "detail": "status=403"
+  },
+  {
+   "id": "F02",
+   "desc": "सामान्य सदस्य → मॉडरेशन अस्वीकृत (403)",
+   "status": "PASS",
+   "detail": "status=403"
+  },
+  {
+   "id": "F03",
+   "desc": "सामान्य सदस्य → रिपोर्ट निर्यात अस्वीकृत",
+   "status": "PASS",
+   "detail": "status=403"
+  },
+  {
+   "id": "F04",
+   "desc": "सामान्य सदस्य → एडमिन निर्माण अस्वीकृत",
+   "status": "PASS",
+   "detail": "status=403"
+  },
+  {
+   "id": "F05",
+   "desc": "सामान्य सदस्य → OTP दृश्यता अस्वीकृत",
+   "status": "PASS",
+   "detail": "status=401"
+  },
+  {
+   "id": "G01",
+   "desc": "पासवर्ड परिवर्तन (पुराना + नया)",
+   "status": "FAIL",
+   "detail": "status=400 body={\"success\": false, \"error\": \"Email or phone number is required\"}"
+  },
+  {
+   "id": "G02",
+   "desc": "पुराना पासवर्ड अब अस्वीकृत",
+   "status": "FAIL",
+   "detail": "status=200"
+  },
+  {
+   "id": "G03",
+   "desc": "नया पासवर्ड लॉगिन सफल",
+   "status": "FAIL",
+   "detail": "status=401"
+  },
+  {
+   "id": "G04",
+   "desc": "भूल-जाएँ: OTP भेजा (EMAIL)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"message\": \"Verification code sent to your email.\", \"identifier\": \"e2e.flow.u1.1796817188@ban"
+  },
+  {
+   "id": "G05",
+   "desc": "भूल-जाएँ: OTP + नया पासवर्ड सेट",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"message\": \"Password reset successfully. Please log in with your new password.\"}}"
+  },
+  {
+   "id": "G06",
+   "desc": "रीसेट के बाद लॉगिन सफल",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "H01",
+   "desc": "USER-2 लॉगआउट सफल",
+   "status": "PASS",
+   "detail": "status=200"
+  },
+  {
+   "id": "H02",
+   "desc": "लॉगआउट के बाद टोकन निष्क्रिय (401)",
+   "status": "FAIL",
+   "detail": "status=429"
+  },
+  {
+   "id": "I01",
+   "desc": "AI स्मार्ट खोज: संरचित प्रतिक्रिया (500 नहीं)",
+   "status": "PASS",
+   "detail": "status=200 body={\"success\": true, \"data\": {\"filters\": {}, \"query\": \"E2E\", \"intent\": \"GENERAL\", \"language\": \"en\", \"co"
+  },
+  {
+   "id": "I02",
+   "desc": "AI मिलान: संरचित प्रतिक्रिया (500 नहीं)",
+   "status": "PASS",
+   "detail": "status=400 body={\"success\": false, \"error\": \"Both profileIdA and profileIdB are required\"}"
+  },
+  {
+   "id": "I03",
+   "desc": "AI प्रोफ़ाइल सहायक: संरचित प्रतिक्रिया (500 नहीं)",
+   "status": "PASS",
+   "detail": "status=400 body={\"success\": false, \"error\": \"profileId is required\"}"
+  },
+  {
+   "id": "I04",
+   "desc": "AI ज्योतिष: संरचित प्रतिक्रिया (500 नहीं)",
+   "status": "PASS",
+   "detail": "status=400 body={\"success\": false, \"error\": \"Both profileIdA and profileIdB are required\"}"
+  }
+ ]
+}

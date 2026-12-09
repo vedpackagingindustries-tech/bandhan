@@ -51,21 +51,20 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    // Get email delivery status
-    const emailProvider = process.env.RESEND_API_KEY
-      ? 'resend'
-      : process.env.NEXT_PUBLIC_SUPABASE_URL
-        ? 'supabase_auth'
-        : 'console_fallback'
+    // Get email delivery status — HONEST by design.
+    // RESEND_API_KEY is the ONLY real email provider wired into the app.
+    // (The supabase-otp helper is not used by any route, so the mere
+    // presence of NEXT_PUBLIC_SUPABASE_URL does NOT deliver OTP mail.)
+    const emailProvider = process.env.RESEND_API_KEY ? 'resend' : 'manual_relay'
 
     return success({
       otps,
       emailProvider,
       total: otps.length,
       pending: otps.filter(o => !o.verified && o.expiresAt > new Date()).length,
-      message: emailProvider === 'console_fallback'
-        ? '⚠️ Email NOT configured. OTPs shown below — share via phone/WhatsApp. Set RESEND_API_KEY for automatic email delivery.'
-        : `✅ Email delivery via ${emailProvider}. OTPs are sent automatically.`,
+      message: emailProvider === 'resend'
+        ? '✅ Email delivery via Resend. OTPs are sent automatically.'
+        : '⚠️ Email delivery NOT configured (RESEND_API_KEY missing). Codes below are for sensitive flows only — share via phone/WhatsApp. New registrations need no OTP (direct password login).',
     })
   } catch (err) {
     console.error('[ADMIN-OTP] Error:', err)

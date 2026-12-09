@@ -48,6 +48,16 @@ export async function POST(request: NextRequest) {
     const existing = await db.job.findUnique({ where: { id } })
     if (!existing || existing.employerId !== auth.userId) return error('Job not found', 404)
 
+    // String columns — coerce numeric values to avoid Prisma 500s
+    for (const k of ['salaryMin', 'salaryMax', 'experience', 'vacancies'] as const) {
+      if (data[k] != null && data[k] !== '' && typeof data[k] !== 'string') data[k] = String(data[k])
+    }
+    if (data.vacancies != null) {
+      const v = parseInt(String(data.vacancies), 10)
+      if (Number.isNaN(v) || v < 1) return error('Vacancies must be a positive number', 400)
+      data.vacancies = v
+    }
+
     const updated = await db.job.update({
       where: { id },
       data: { ...data, skills: data.skills ? JSON.stringify(data.skills) : undefined },

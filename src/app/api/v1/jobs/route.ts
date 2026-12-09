@@ -74,10 +74,17 @@ export async function POST(request: NextRequest) {
     if (!title || !description) return error('Title and description are required')
 
     const { ipAddress, userAgent } = getClientInfo(request)
+
+    // salaryMin/salaryMax/experience are String columns — coerce numerics
+    // (API/mobile clients) so a number never crashes Prisma with a 500.
+    const salaryMinStr = salaryMin != null && salaryMin !== '' ? String(salaryMin).trim() : undefined
+    const salaryMaxStr = salaryMax != null && salaryMax !== '' ? String(salaryMax).trim() : undefined
+    const experienceStr = experience != null && experience !== '' ? String(experience).trim() : undefined
+
     const job = await db.job.create({
       data: {
         employerId: auth.userId, title, description, category: category || 'OTHER',
-        type: type || 'FULL_TIME', salaryMin, salaryMax, experience, skills: skills ? JSON.stringify(skills) : undefined,
+        type: type || 'FULL_TIME', salaryMin: salaryMinStr, salaryMax: salaryMaxStr, experience: experienceStr, skills: skills ? JSON.stringify(skills) : undefined,
         education, vacancies: vacancies || 1, location, districtId, cityId,
         isRemote: isRemote || false, contactEmail, contactPhone, applyUrl,
         // Free listing period: 5 days unless employer sets a shorter window

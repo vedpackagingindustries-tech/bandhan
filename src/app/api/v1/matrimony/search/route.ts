@@ -30,6 +30,9 @@ export async function GET(request: NextRequest) {
 
     // Build where clause — only show visible, active users
     const where: Record<string, unknown> = {
+      // Security: ONLY admin-approved profiles may appear in public search.
+      // PENDING / REJECTED / BLOCKED / DRAFT profiles must never be listed.
+      status: 'APPROVED',
       profileVisible: true,
       user: { status: 'ACTIVE' },
     }

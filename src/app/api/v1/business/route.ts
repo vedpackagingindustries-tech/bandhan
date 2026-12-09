@@ -60,13 +60,22 @@ export async function POST(request: NextRequest) {
     if (!name) return error('Business name is required')
 
     const { ipAddress, userAgent } = getClientInfo(request)
+
+    // Validation: numeric foundedYear/employeeCount used to crash Prisma
+    // (columns are String) → ugly 500. Coerce + validate instead.
+    const foundedYearStr = foundedYear != null && foundedYear !== '' ? String(foundedYear).trim() : undefined
+    if (foundedYearStr && !/^\d{4}$/.test(foundedYearStr)) {
+      return error('Founded year must be a 4-digit year (e.g. 2015)', 400)
+    }
+    const employeeCountStr = employeeCount != null && employeeCount !== '' ? String(employeeCount).trim() : undefined
+
     const business = await db.business.create({
       data: {
         ownerId: auth.userId, name, description, category, type: type || 'SOLE_PROPRIETORSHIP',
         address, districtId, cityId, phone, email, website, gstNumber,
         services: services ? JSON.stringify(services) : undefined,
         workingHours: workingHours ? JSON.stringify(workingHours) : undefined,
-        foundedYear, employeeCount,
+        foundedYear: foundedYearStr, employeeCount: employeeCountStr,
         // Free listing period: 5 days (extended automatically by premium approval)
         expiresAt: new Date(Date.now() + 5 * 86400000),
       },

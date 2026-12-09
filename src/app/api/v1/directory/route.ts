@@ -49,8 +49,9 @@ export async function POST(request: NextRequest) {
     if (!name) return error('Organization name is required')
 
     const { ipAddress, userAgent } = getClientInfo(request)
+    const memberCountStr = memberCount != null && memberCount !== '' ? String(memberCount).trim() : undefined
     const dir = await db.directory.create({
-      data: { ownerId: auth.userId, name, description, category, type, address, districtId, cityId, phone, email, website, memberCount },
+      data: { ownerId: auth.userId, name, description, category, type, address, districtId, cityId, phone, email, website, memberCount: memberCountStr },
     })
 
     await logAudit({ userId: auth.userId, action: 'directory.create', entity: 'Directory', entityId: dir.id, details: { name }, ipAddress, userAgent })
