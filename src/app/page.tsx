@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import dynamic from 'next/dynamic'
+import { useMounted } from '@/hooks/use-mounted'
 import { TopInfoBar } from '@/components/layout/TopInfoBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -17,6 +18,7 @@ import { FeaturedProfiles } from '@/components/home/FeaturedProfiles'
 import { ModulePageView, type ModuleKey } from '@/components/modules/ModulePageView'
 import { MyAccountView } from '@/components/account/MyAccountView'
 import { SuperAdminPanel } from '@/components/admin/SuperAdminPanel'
+import { useLanguageStore } from '@/stores/language-store'
 
 // Dynamic import for BrandIntro to avoid blocking initial render
 const BrandIntro = dynamic(
@@ -27,21 +29,17 @@ const BrandIntro = dynamic(
 const validModules: ModuleKey[] = ['matrimony', 'business', 'jobs', 'directory']
 
 export default function Home() {
-  const [activeModule, setActiveModule] = useState<ModuleKey | null>(() => {
-    if (typeof window === 'undefined') return null
-    const hash = window.location.hash.replace('#', '')
-    return validModules.includes(hash as ModuleKey) ? (hash as ModuleKey) : null
-  })
-  const [showAdmin, setShowAdmin] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.location.hash.replace('#', '') === 'admin'
-  })
-  const [showAccount, setShowAccount] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.location.hash.replace('#', '') === 'account'
-  })
+  // HYDRATION SAFETY: the server always renders the homepage (no hash).
+  // Reading window.location.hash in the first client render mismatched the
+  // server HTML (React #418) whenever a user opened a deep link like
+  // /#business or /#admin. So: start with the server-consistent state and
+  // sync from the hash in a mount effect (post-hydration, no mismatch).
+  const [activeModule, setActiveModule] = useState<ModuleKey | null>(null)
+  const [showAdmin, setShowAdmin] = useState(false)
+  const [showAccount, setShowAccount] = useState(false)
+  const mounted = useMounted()
 
-  // Hash-based routing - subscribe to changes only
+  // Hash-based routing - read on mount, then subscribe to changes
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash.replace('#', '')
@@ -64,6 +62,9 @@ export default function Home() {
       }
     }
     window.addEventListener('hashchange', onHashChange)
+    onHashChange() // sync with the current hash once after mount
+    // Rehydrate the saved language (en/hi) AFTER hydration — see language-store.ts
+    useLanguageStore.persist.rehydrate()
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 

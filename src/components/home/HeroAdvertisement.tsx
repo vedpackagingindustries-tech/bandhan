@@ -94,7 +94,10 @@ export function HeroAdvertisement() {
                         {slide.sub}
                       </p>
 
-                      <button className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/20 px-5 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-white/30 hover:-translate-y-0.5 active:scale-[0.97] sm:text-sm sm:px-6 sm:py-2.5">
+                      <button
+                        onClick={() => { window.location.hash = key; window.scrollTo({ top: 0 }) }}
+                        className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/20 px-5 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-white/30 hover:-translate-y-0.5 active:scale-[0.97] sm:text-sm sm:px-6 sm:py-2.5"
+                      >
                         {slide.cta}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>

@@ -190,7 +190,11 @@ async function activateListingPremium(tx: Tx, payment: {
 
   switch (payment.category) {
     case 'MATRIMONY_PREMIUM': {
-      const where = payment.purposeRefId ? { id: payment.purposeRefId } : { userId: payment.userId }
+      // MatrimonyProfile has NO userId column — the user is reached through
+      // its `profile` relation (profileId → Profile.userId). Using
+      // `{ userId }` here previously made admin APPROVE fail with a 500
+      // ("Invalid prisma.matrimonyProfile.updateMany() invocation").
+      const where = payment.purposeRefId ? { id: payment.purposeRefId } : { profile: { userId: payment.userId } }
       // Premium extends the listing's active period AND flags it featured
       await tx.matrimonyProfile.updateMany({
         where,

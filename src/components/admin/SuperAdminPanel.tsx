@@ -11,6 +11,7 @@ import {
 import { BandhanLogo } from '@/components/shared/BandhanLogo'
 import { SahuSamajFlag } from '@/components/shared/SahuSamajFlag'
 import { useTranslations } from '@/i18n'
+import { useMounted } from '@/hooks/use-mounted'
 
 import { PaymentsAdminTab, RevenueAdminTab, ConnectionsAdminTab, ShowcaseAdminTab, ReportsAdminTab, MasterSettingsTab } from './MasterControls'
 
@@ -28,6 +29,9 @@ export function SuperAdminPanel({ onBack }: { onBack: () => void }) {
     if (typeof window === 'undefined') return null
     try { const s = localStorage.getItem('bandhan-admin-session'); return s ? JSON.parse(s).token : null } catch { return null }
   })
+  // Hydration: the server renders the LOGIN screen for /#admin; keep showing
+  // it until mounted so a restored admin session doesn't mismatch (React #418).
+  const mounted = useMounted()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -162,7 +166,7 @@ export function SuperAdminPanel({ onBack }: { onBack: () => void }) {
   ]
 
   // ─── MUST CHANGE PASSWORD ───
-  if (mustChangePwd && token) return (
+  if (mounted && mustChangePwd && token) return (
     <div className="flex min-h-screen flex-col bg-ivory">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-16">
@@ -186,7 +190,7 @@ export function SuperAdminPanel({ onBack }: { onBack: () => void }) {
   )
 
   // ─── LOGIN / FIRST-TIME SETUP ───
-  if (!token) return (
+  if (!mounted || !token) return (
     <div className="flex min-h-screen flex-col bg-ivory">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-16">

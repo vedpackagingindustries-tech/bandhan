@@ -41,7 +41,10 @@ export function FooterAdvertisement() {
               <p className="mt-1 max-w-sm text-[0.65rem] leading-relaxed text-white/75 sm:text-xs">
                 {ad.sub}
               </p>
-              <button className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[0.65rem] font-medium text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/30 active:scale-[0.97] sm:text-xs">
+              <button
+                onClick={() => { window.location.hash = 'directory'; window.scrollTo({ top: 0 }) }}
+                className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-[0.65rem] font-medium text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/30 active:scale-[0.97] sm:text-xs"
+              >
                 {ad.cta}
                 <ArrowRight className="h-3 w-3" />
               </button>

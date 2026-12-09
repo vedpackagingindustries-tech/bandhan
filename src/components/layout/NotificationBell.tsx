@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Bell, X, Check, CheckCheck, Trash2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { useMounted } from '@/hooks/use-mounted'
 
 interface Notification {
   id: string
@@ -32,7 +33,11 @@ export function NotificationBell() {
     return null
   }, [])
 
-  const token = getToken()
+  // Hydration-safe: localStorage is read ONLY after mount. The server renders
+  // "no bell"; the first client render must match it (React #418 fix), then
+  // the bell appears in a post-hydration update for logged-in users.
+  const mounted = useMounted()
+  const token = mounted ? getToken() : null
 
   // Fetch notifications when panel opens
   useEffect(() => {

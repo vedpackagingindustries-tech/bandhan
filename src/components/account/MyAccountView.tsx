@@ -17,6 +17,7 @@ import {
 import { BandhanLogo } from '@/components/shared/BandhanLogo'
 import { apiGet, apiDelete, apiPost } from '@/lib/api'
 import { useSession } from '@/hooks/use-session'
+import { useMounted } from '@/hooks/use-mounted'
 import { cn } from '@/lib/utils'
 
 type TabId = 'payments' | 'subscriptions' | 'favourites'
@@ -108,6 +109,9 @@ function fmtIST(d: string | null | undefined): string {
 
 export function MyAccountView({ onBack }: { onBack: () => void }) {
   const { isLoggedIn, logout } = useSession()
+  // Hydration-safe: render the logged-out gate until mounted (see use-mounted.ts)
+  const mounted = useMounted()
+  const loggedIn = mounted && isLoggedIn
   const [tab, setTab] = useState<TabId>('payments')
   const [data, setData] = useState<SubscriptionsData | null>(null)
   const [favs, setFavs] = useState<FavouritesData | null>(null)
@@ -184,7 +188,7 @@ export function MyAccountView({ onBack }: { onBack: () => void }) {
   }
 
   // ─── Logged-out gate ───
-  if (!isLoggedIn) {
+  if (!loggedIn) {
     return (
       <div className="flex min-h-screen flex-col bg-ivory">
         <AccountHeader onBack={onBack} />

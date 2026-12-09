@@ -61,7 +61,10 @@ export function PremiumAdBanner({ slideIndex = 0 }: { slideIndex?: number }) {
           <p className="mt-1.5 max-w-md text-xs leading-relaxed text-white/75 sm:text-sm">
             {ad.sub}
           </p>
-          <button className={cn('mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-medium shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.97]', slide.ctaBg, slide.ctaHover)}>
+          <button
+            onClick={() => { window.location.hash = slide.key; window.scrollTo({ top: 0 }) }}
+            className={cn('mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-medium shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.97]', slide.ctaBg, slide.ctaHover)}
+          >
             {ad.cta}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>

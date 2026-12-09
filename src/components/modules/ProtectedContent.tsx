@@ -12,10 +12,14 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { getSession } from '@/lib/session'
+import { useMounted } from '@/hooks/use-mounted'
 
 export function ProtectedContent({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const [now, setNow] = useState('')
-  const session = typeof window !== 'undefined' ? getSession() : null
+  // Hydration-safe: the watermark is session-dependent, so render the generic
+  // GUEST watermark during hydration and switch after mount (React #418 fix).
+  const mounted = useMounted()
+  const session = mounted && typeof window !== 'undefined' ? getSession() : null
   const watermark = useMemo(() => {
     const u = (session?.user ?? {}) as { phone?: string; profile?: { firstName?: string } }
     const phone = u.phone

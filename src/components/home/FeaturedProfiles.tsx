@@ -84,12 +84,15 @@ function RealDirectoryCard({ item, t }: { item: DirectoryListItem; t: ReturnType
 }
 
 /* ─── Section Wrapper ─── */
-function SectionRow({ title, viewAll, children }: { title: string; viewAll: string; children: React.ReactNode }) {
+function SectionRow({ title, viewAll, targetHash, children }: { title: string; viewAll: string; targetHash: string; children: React.ReactNode }) {
   return (
     <div className="mb-10 last:mb-0">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-lg font-semibold text-foreground font-serif">{title}</h3>
-        <button className="flex items-center gap-1 text-xs font-medium text-burgundy transition-all duration-200 hover:text-burgundy-dark hover:gap-2">{viewAll}<ArrowRight className="h-3.5 w-3.5" /></button>
+        <button
+          onClick={() => { window.location.hash = targetHash; window.scrollTo({ top: 0 }) }}
+          className="flex items-center gap-1 text-xs font-medium text-burgundy transition-all duration-200 hover:text-burgundy-dark hover:gap-2"
+        >{viewAll}<ArrowRight className="h-3.5 w-3.5" /></button>
       </div>
       <ScrollRow>{children}</ScrollRow>
     </div>
@@ -154,21 +157,21 @@ export function FeaturedProfiles() {
         ) : (
           <>
             {businesses.length > 0 && (
-              <SectionRow title={t.featured.businesses.title} viewAll={t.featured.businesses.viewAll}>
+              <SectionRow title={t.featured.businesses.title} viewAll={t.featured.businesses.viewAll} targetHash="business">
                 {businesses.map((b) => (
                   <RealBusinessCard key={b.id} item={b} t={t} />
                 ))}
               </SectionRow>
             )}
             {jobs.length > 0 && (
-              <SectionRow title={t.featured.jobs.title} viewAll={t.featured.jobs.viewAll}>
+              <SectionRow title={t.featured.jobs.title} viewAll={t.featured.jobs.viewAll} targetHash="jobs">
                 {jobs.map((j) => (
                   <RealJobCard key={j.id} item={j} t={t} />
                 ))}
               </SectionRow>
             )}
             {directories.length > 0 && (
-              <SectionRow title={t.featured.organizations.title} viewAll={t.featured.organizations.viewAll}>
+              <SectionRow title={t.featured.organizations.title} viewAll={t.featured.organizations.viewAll} targetHash="directory">
                 {directories.map((d) => (
                   <RealDirectoryCard key={d.id} item={d} t={t} />
                 ))}

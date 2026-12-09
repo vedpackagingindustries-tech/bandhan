@@ -96,6 +96,15 @@ export function HeaderSearch() {
     setLoading(false)
   }, [query, isLoggedIn])
 
+  // Debounced auto-search: previously doSearch was NEVER wired to typing (only
+  // to a "Retry" button), so the dropdown always showed "No results" as the
+  // user typed. Fire the search 400ms after the query settles.
+  useEffect(() => {
+    if (!open || !query.trim()) return
+    const t = setTimeout(() => { doSearch() }, 400)
+    return () => clearTimeout(t)
+  }, [open, query, doSearch])
+
   const navigateToResult = useCallback((item: SearchResult) => {
     setShowDropdown(false)
     setOpen(false)

@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, MapPin, Star, User, X } from 'lucide-react'
 import { useTranslations } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/hooks/use-session'
+import { useMounted } from '@/hooks/use-mounted'
 import { apiGet, type MatrimonySearchItem, type GotraItem, type LocationItem, type PaginatedResponse } from '@/lib/api'
 import { SkeletonProfileGrid, EmptyState, ErrorState, PaginationBar } from './ModuleShared'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -20,6 +21,9 @@ export function MatrimonyContent({ onOpenDetail, onAuthRequired, showAdvanced, s
   const { t } = useTranslations()
   const mp = t.modulePage
   const { isLoggedIn } = useSession()
+  // Hydration-safe rendering flag (server renders the logged-out state)
+  const mounted = useMounted()
+  const loggedIn = mounted && isLoggedIn
 
   const [activeGender, setActiveGender] = useState<'FEMALE' | 'MALE'>('FEMALE')
   const [page, setPage] = useState(1)
@@ -35,8 +39,11 @@ export function MatrimonyContent({ onOpenDetail, onAuthRequired, showAdvanced, s
   const [districts, setDistricts] = useState<LocationItem[]>([])
 
   useEffect(() => {
-    apiGet<{ gotras: GotraItem[]; total: number }>('/gotras').then(r => { if (r.ok) setGotras(r.data.gotras) })
-    apiGet<{ locations: LocationItem[] }>('/locations', { level: 'DISTRICT' }).then(r => { if (r.ok) setDistricts(r.data.locations) })
+    // API returns paginated `{ items: [...] }` (NOT `{ gotras }` / `{ locations }`)
+    // — mismatch here previously set state to undefined and crashed the
+    // Filters modal with "Cannot read properties of undefined (reading 'map')".
+    apiGet<{ items: GotraItem[]; total: number }>('/gotras').then(r => { if (r.ok) setGotras(r.data?.items ?? []) })
+    apiGet<{ items: LocationItem[] }>('/locations', { level: 'DISTRICT' }).then(r => { if (r.ok) setDistricts(r.data?.items ?? []) })
   }, [])
 
   useEffect(() => {
@@ -91,7 +98,7 @@ export function MatrimonyContent({ onOpenDetail, onAuthRequired, showAdvanced, s
     setPage(1)
   }
 
-  if (!isLoggedIn) {
+  if (!loggedIn) {
     return (
       <div className="px-4 sm:px-6">
         <div className="mx-auto max-w-7xl">

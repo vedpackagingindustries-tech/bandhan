@@ -13,6 +13,7 @@ import { Footer } from '@/components/layout/Footer'
 import { useTranslations } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/hooks/use-session'
+import { useMounted } from '@/hooks/use-mounted'
 import { MatrimonyContent } from './MatrimonyContent'
 import { BusinessContent } from './BusinessContent'
 import { JobsContent } from './JobsContent'
@@ -85,6 +86,11 @@ export function ModulePageView({ module, onBack }: ModulePageViewProps) {
   const mp = t.modulePage
   const navTitle = t.nav[module]
   const { isLoggedIn, login } = useSession()
+  // Hydration: server always renders the logged-out layout. Treat the user as
+  // logged-out for RENDERING until mounted so the first client render matches
+  // the server HTML (avoids React #418). Handlers below use the real flag.
+  const mounted = useMounted()
+  const loggedIn = mounted && isLoggedIn
 
   const [authMode, setAuthMode] = useState<AuthMode>(null)
   const [authName, setAuthName] = useState('')
@@ -111,6 +117,18 @@ export function ModulePageView({ module, onBack }: ModulePageViewProps) {
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState('')
   const [showAdvanced, setShowAdvanced] = useState(false)
+
+  // Module switch MUST clear any open detail view — otherwise switching from
+  // e.g. #business to #jobs while a detail is open renders the OLD business
+  // data inside the NEW module's detail component (JobDetail with business
+  // fields, "Apply Now" posting a business id, etc.).
+  useEffect(() => {
+    setDetailId(null)
+    setDetailData(null)
+    setDetailError('')
+    setDetailLoading(false)
+    setShowAdvanced(false)
+  }, [module])
 
   const closeAuth = useCallback(() => {
     setAuthMode(null)
@@ -443,7 +461,7 @@ export function ModulePageView({ module, onBack }: ModulePageViewProps) {
               </div>
             </section>
 
-            {!isLoggedIn && (
+            {!loggedIn && (
               <section className="px-4 py-6 sm:px-6">
                 <div className="mx-auto max-w-7xl">
                   <div className="rounded-2xl border border-border/40 bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:p-6">
