@@ -19,50 +19,66 @@ def chk(cid, desc, ok, detail=''):
     print(f"  {'✅' if ok else '❌'} {cid} {desc}" + ('' if ok else f'  → {str(detail)[:160]}'))
 
 def req(method, path, token=None, body=None, timeout=35):
-    url = BASE + path
-    data = json.dumps(body).encode() if body is not None else None
-    r = urllib.request.Request(url, data=data, method=method)
-    r.add_header('User-Agent', UA)
-    r.add_header('Origin', BASE)
-    r.add_header('Content-Type', 'application/json')
-    if token:
-        r.add_header('Authorization', 'Bearer ' + token)
-    try:
-        with urllib.request.urlopen(r, timeout=timeout) as resp:
-            raw = resp.read()
-            try:
-                return resp.status, (json.loads(raw.decode('utf-8', errors='replace')) if raw else {})
-            except Exception:
-                return resp.status, {'__binary': True, 'len': len(raw)}
-    except urllib.error.HTTPError as e:
+    for attempt in (1, 2):
+        url = BASE + path
+        data = json.dumps(body).encode() if body is not None else None
+        r = urllib.request.Request(url, data=data, method=method)
+        r.add_header('User-Agent', UA)
+        r.add_header('Origin', BASE)
+        r.add_header('Content-Type', 'application/json')
+        if token:
+            r.add_header('Authorization', 'Bearer ' + token)
         try:
-            return e.code, json.loads(e.read().decode() or '{}')
-        except Exception:
-            return e.code, {}
-    except Exception as e:
-        return 0, {'__net_error': str(e)[:120]}
+            with urllib.request.urlopen(r, timeout=timeout) as resp:
+                raw = resp.read()
+                try:
+                    return resp.status, (json.loads(raw.decode('utf-8', errors='replace')) if raw else {})
+                except Exception:
+                    return resp.status, {'__binary': True, 'len': len(raw)}
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt == 1:
+                try:
+                    wait = int(e.headers.get('Retry-After', '3')) + 1
+                except Exception:
+                    wait = 4
+                time.sleep(min(wait, 62))
+                continue
+            try:
+                return e.code, json.loads(e.read().decode() or '{}')
+            except Exception:
+                return e.code, {}
+        except Exception as e:
+            return 0, {'__net_error': str(e)[:120]}
 
 def req_raw(method, path, token=None, data=None, content_type='application/octet-stream', timeout=35):
-    r = urllib.request.Request(BASE + path, data=data, method=method)
-    r.add_header('User-Agent', UA)
-    r.add_header('Origin', BASE)
-    r.add_header('Content-Type', content_type)
-    if token:
-        r.add_header('Authorization', 'Bearer ' + token)
-    try:
-        with urllib.request.urlopen(r, timeout=timeout) as resp:
-            raw = resp.read()
-            try:
-                return resp.status, (json.loads(raw.decode('utf-8', errors='replace')) if raw else {})
-            except Exception:
-                return resp.status, {'__binary': True, 'len': len(raw)}
-    except urllib.error.HTTPError as e:
+    for attempt in (1, 2):
+        r = urllib.request.Request(BASE + path, data=data, method=method)
+        r.add_header('User-Agent', UA)
+        r.add_header('Origin', BASE)
+        r.add_header('Content-Type', content_type)
+        if token:
+            r.add_header('Authorization', 'Bearer ' + token)
         try:
-            return e.code, json.loads(e.read().decode() or '{}')
-        except Exception:
-            return e.code, {}
-    except Exception as e:
-        return 0, {'__net_error': str(e)[:120]}
+            with urllib.request.urlopen(r, timeout=timeout) as resp:
+                raw = resp.read()
+                try:
+                    return resp.status, (json.loads(raw.decode('utf-8', errors='replace')) if raw else {})
+                except Exception:
+                    return resp.status, {'__binary': True, 'len': len(raw)}
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt == 1:
+                try:
+                    wait = int(e.headers.get('Retry-After', '3')) + 1
+                except Exception:
+                    wait = 4
+                time.sleep(min(wait, 62))
+                continue
+            try:
+                return e.code, json.loads(e.read().decode() or '{}')
+            except Exception:
+                return e.code, {}
+        except Exception as e:
+            return 0, {'__net_error': str(e)[:120]}
 
 def login(email, password):
     s, b = req('POST', '/api/v1/auth/login', body={'email': email, 'password': password})
@@ -82,7 +98,7 @@ def relay_otp(admin_tok, identifier):
 STATE = {}
 print('════ STAGE A — GUEST (अनजान विज़िटर, हर सार्वजनिक बटन) ════')
 s, b = req('GET', '/')
-chk('A01', 'Homepage खुलती है (200, HTML)', s == 200 and b.get('__raw_html'), f'status={s} bytes={b.get("len")}')
+chk('A01', 'Homepage खुलती है (200, HTML)', s == 200 and (b.get('__binary') or b.get('__raw_html')), f'status={s} bytes={b.get("len")}')
 
 s, b = req('GET', '/api/v1/stats/public')
 d = (b.get('data') if isinstance(b.get('data'), dict) else {}) or {}
@@ -186,6 +202,7 @@ if STATE.get('t1'):
     s, b = req('GET', '/api/v1/auth/me', token=t1)
     dme = b.get('data') or {}
     STATE['u1_id'] = dme.get('id')
+    STATE['prof1'] = ((dme.get('profile') or {}).get('id'))
     chk('B06', 'USER-1 /auth/me पहचान सही', s == 200 and (dme.get('email') or '').lower() == E1.lower(), f'status={s} email={dme.get("email")}')
 
     mp = {'gender': 'MALE', 'dateOfBirth': '1996-05-10', 'height': '5.9', 'complexion': 'SAWLA', 'maritalStatus': 'UNMARRIED', 'education': 'B.Tech', 'occupation': 'ENGINEER', 'annualIncome': '800000', 'village': 'E2E गाँव', 'aboutMe': 'E2E परीक्षण प्रोफ़ाइल — कृपया हटाएँ नहीं, स्वतः सफ़ाई होगी।', 'fatherName': 'E2E पिता', 'motherName': 'E2E माता', 'familyType': 'NUCLEAR', 'submitForApproval': True}
@@ -280,8 +297,9 @@ chk('B24', 'USER-2 सीधा पासवर्ड-लॉगिन → सत
 
 if t2:
     s, b = req('GET', '/api/v1/auth/me', token=t2)
-    u2 = (b.get('data') or {}).get('user') or b.get('user') or {}
-    STATE['u2_id'] = u2.get('id')
+    dme2 = b.get('data') or {}
+    STATE['u2_id'] = dme2.get('id')
+    STATE['prof2'] = ((dme2.get('profile') or {}).get('id'))
     mp2 = {'gender': 'FEMALE', 'dateOfBirth': '1998-11-20', 'height': '5.3', 'complexion': 'GORA', 'maritalStatus': 'UNMARRIED', 'education': 'MCA', 'occupation': 'TEACHER', 'annualIncome': '500000', 'village': 'E2E गाँव 2', 'aboutMe': 'E2E परीक्षण प्रोफ़ाइल 2 — स्वतः सफ़ाई।', 'familyType': 'JOINT', 'submitForApproval': True}
     if STATE.get('district_id'):
         mp2['districtId'] = STATE['district_id']
@@ -293,8 +311,8 @@ if t2:
 print('════ STAGE C — गेस्ट को अभी तक स्वीकृत सामग्री नहीं दिखनी चाहिए ════')
 s, b = req('GET', '/api/v1/matrimony/search')
 txt = json.dumps(b)
-p1s, p2s = str(STATE.get('p1') or ''), str(STATE.get('p2') or '')
-chk('C01', 'गेस्ट खोज में लंबित (PENDING) E2E प्रोफ़ाइल छिपी रहें (बिना फ़िल्टर)', (not p1s or p1s not in txt) and (not p2s or p2s not in txt), f'leak-check p1={bool(p1s) and p1s in txt} p2={bool(p2s) and p2s in txt}')
+p1s, p2s = str(STATE.get('prof1') or ''), str(STATE.get('prof2') or '')
+chk('C01', 'गेस्ट खोज में लंबित (PENDING) E2E प्रोफ़ाइल छिपी रहें (Profile-id आधारित)', (not p1s or p1s not in txt) and (not p2s or p2s not in txt), f'leak-check p1={bool(p1s) and p1s in txt} p2={bool(p2s) and p2s in txt}')
 
 print('════ STAGE D — ADMIN मॉडरेशन + स्वीकृति-श्रृंखला (public दिखना) ════')
 atok = STATE.get('admin_tok')
@@ -305,10 +323,10 @@ if atok and STATE.get('p2'):
     s, b = req('PUT', '/api/v1/admin/matrimony', token=atok, body={'id': STATE['p2'], 'action': 'APPROVE'})
     chk('D02', 'एडमिन: USER-2 वैवाहिक प्रोफ़ाइल APPROVE', s == 200, f'status={s}')
 
-if STATE.get('p1'):
+if STATE.get('prof1'):
     s, b = req('GET', '/api/v1/matrimony/search')
     txt = json.dumps(b)
-    chk('D03', 'स्वीकृति के बाद गेस्ट खोज में प्रोफ़ाइल दिखे (E2E श्रृंखला, बिना फ़िल्टर)', s == 200 and (STATE['p1'] in txt), f'not visible; status={s}')
+    chk('D03', 'स्वीकृति के बाद गेस्ट खोज में प्रोफ़ाइल दिखे (Profile-id श्रृंखला)', s == 200 and (STATE['prof1'] in txt), f'not visible; status={s}')
 
 if atok and STATE.get('b1'):
     s, b = req('PUT', '/api/v1/admin/business', token=atok, body={'id': STATE['b1'], 'action': 'APPROVE'})
