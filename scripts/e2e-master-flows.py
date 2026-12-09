@@ -29,11 +29,11 @@ def req(method, path, token=None, body=None, timeout=35):
         r.add_header('Authorization', 'Bearer ' + token)
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
-            raw = resp.read().decode()
+            raw = resp.read()
             try:
-                return resp.status, (json.loads(raw) if raw else {})
+                return resp.status, (json.loads(raw.decode('utf-8', errors='replace')) if raw else {})
             except Exception:
-                return resp.status, {'__raw_html': True, 'len': len(raw)}
+                return resp.status, {'__binary': True, 'len': len(raw)}
     except urllib.error.HTTPError as e:
         try:
             return e.code, json.loads(e.read().decode() or '{}')
@@ -51,11 +51,11 @@ def req_raw(method, path, token=None, data=None, content_type='application/octet
         r.add_header('Authorization', 'Bearer ' + token)
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
-            raw = resp.read().decode()
+            raw = resp.read()
             try:
-                return resp.status, (json.loads(raw) if raw else {})
+                return resp.status, (json.loads(raw.decode('utf-8', errors='replace')) if raw else {})
             except Exception:
-                return resp.status, {'__raw_html': True, 'len': len(raw)}
+                return resp.status, {'__binary': True, 'len': len(raw)}
     except urllib.error.HTTPError as e:
         try:
             return e.code, json.loads(e.read().decode() or '{}')
@@ -208,7 +208,7 @@ if STATE.get('t1'):
     chk('B10', 'USER-1 व्यापार पंजीकृत किया', s in (200, 201), f'status={s} body={json.dumps(b)[:140]}')
 
     s, b = req('GET', '/api/v1/business/manage', token=t1)
-    chk('B11', 'USER-1 अपने व्यापार प्रबंधन सूची में दिखे', s == 200 and json.dumps(b).find('E2E-परीक्षण-व्यापार') >= 0, f'status={s}')
+    chk('B11', 'USER-1 अपने व्यापार प्रबंधन सूची में दिखे', s == 200 and bool(STATE.get('b1')) and STATE['b1'] in json.dumps(b), f'status={s}')
 
     s, b = req('POST', '/api/v1/directory', token=t1, body={'name': f'E2E-परीक्षण-संगठन-{TS}', 'description': 'E2E परीक्षण संगठन — स्वतः सफ़ाई।', 'category': 'COMMUNITY', 'type': 'SABHA', 'phone': f'9777{TS[-6:]}', 'address': 'E2E मार्ग 2'})
     did = ((b.get('data') or {}).get('directory') or {}).get('id') or (b.get('data') or {}).get('id')
@@ -328,13 +328,13 @@ if atok and STATE.get('j1'):
     s, b = req('GET', '/api/v1/jobs')
     chk('D09', 'गेस्ट नौकरी सूची में दिखे', s == 200 and (STATE['j1'] in json.dumps(b)), f'status={s}')
 
-if STATE.get('t1') and STATE.get('j1'):
-    s, b = req('POST', '/api/v1/jobs/apply', token=STATE['t1'], body={'jobId': STATE['j1'], 'coverLetter': 'E2E आवेदन — स्वतः सफ़ाई।'})
+if STATE.get('t2') and STATE.get('j1'):
+    s, b = req('POST', '/api/v1/jobs/apply', token=STATE['t2'], body={'jobId': STATE['j1'], 'coverLetter': 'E2E आवेदन — स्वतः सफ़ाई।'})
     appid = ((b.get('data') or {}).get('application') or {}).get('id') or (b.get('data') or {}).get('id')
     STATE['app1'] = appid
-    chk('D10', 'USER-1 नौकरी के लिए आवेदन', s in (200, 201), f'status={s} body={json.dumps(b)[:120]}')
+    chk('D10', 'USER-2 नौकरी के लिए आवेदन (स्व-आवेदन नियम पहले सत्यापित)', s in (200, 201), f'status={s} body={json.dumps(b)[:120]}')
     s, b = req('GET', '/api/v1/jobs/employer/applications', token=STATE['t1'])
-    chk('D11', 'नियोक्ता: आवेदन सूची दिखे', s == 200, f'status={s}')
+    chk('D11', 'नियोक्ता (USER-1): USER-2 का आवेदन दिखे', s == 200 and bool(STATE.get('app1')) and STATE['app1'] in json.dumps(b), f'status={s}')
 
 if STATE.get('t1') and STATE.get('p2'):
     s, b = req('POST', '/api/v1/favourites', token=STATE['t1'], body={'module': 'MATRIMONY', 'listingId': STATE['p2']})

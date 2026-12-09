@@ -28,13 +28,15 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('search')
     const { page, limit, skip } = parsePagination(searchParams)
 
-    // Build where clause — only show visible, active users
+    // Build where clause — only show visible, active, ADMIN-APPROVED members.
+    // Security: approval status lives on the MatrimonyProfile record; the
+    // back-relation filter hides DRAFT / PENDING_APPROVAL / REJECTED / BLOCKED
+    // profiles from public search. Profile rows without a matrimony profile
+    // (pure business/directory members) are never listed here either.
     const where: Record<string, unknown> = {
-      // Security: ONLY admin-approved profiles may appear in public search.
-      // PENDING / REJECTED / BLOCKED / DRAFT profiles must never be listed.
-      status: 'APPROVED',
       profileVisible: true,
       user: { status: 'ACTIVE' },
+      matrimonyProfile: { status: 'APPROVED' },
     }
 
     if (gender) where.gender = gender

@@ -188,6 +188,25 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // Sync matrimony fields to the parent Profile so public search
+    // (which reads Profile) shows the same data the member entered.
+    await db.profile.update({
+      where: { id: profile.id },
+      data: {
+        gender: gender || profile.gender || null,
+        dateOfBirth: dateOfBirth || profile.dateOfBirth || null,
+        maritalStatus: maritalStatus || profile.maritalStatus || null,
+        education: education || profile.education || null,
+        occupation: occupation || profile.occupation || null,
+        annualIncome: annualIncome ? String(annualIncome) : profile.annualIncome || null,
+        height: height || profile.height || null,
+        familyType: familyType || profile.familyType || null,
+        fatherName: fatherName || profile.fatherName || null,
+        motherName: motherName || profile.motherName || null,
+        bio: aboutMe || profile.bio || null,
+      },
+    })
+
     return success({ profile: matrimonyProfile }, existing ? 200 : 201)
   } catch (err) {
     console.error('[MATRIMONY PROFILE POST] Error:', err)
