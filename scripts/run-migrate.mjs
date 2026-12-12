@@ -58,6 +58,25 @@ function listMigrations() {
     .sort()
 }
 
+const RLS_FILE = path.join('scripts', 'rls-policies.sql')
+
+/** Apply idempotent RLS policies (defense-in-depth, app runs as table owner → unaffected). */
+function applyRls() {
+  if (!fs.existsSync(RLS_FILE)) {
+    console.warn('[RLS] scripts/rls-policies.sql not found — skipping (non-fatal).')
+    return
+  }
+  console.log('[RLS] Applying idempotent RLS policies...')
+  const r = run('npx', ['prisma', 'db', 'execute', '--schema', SCHEMA, '--file', RLS_FILE])
+  if (r === 0) {
+    console.log('[RLS] RLS policies applied/verified OK.')
+  } else {
+    // Fail-open: RLS is defense-in-depth; the app's Bearer-token API auth is
+    // the primary layer. A transient DB hiccup must not block the deploy.
+    console.warn('[RLS] WARN: RLS apply returned non-zero — deploy continues (fail-open by design).')
+  }
+}
+
 const dbUrl = process.env.DATABASE_URL || ''
 const isPostgres = dbUrl.startsWith('postgresql://') || dbUrl.startsWith('postgres://')
 const parsed = parseHostPort(dbUrl)
@@ -78,6 +97,7 @@ console.log('[MIGRATE] Database reachable — running prisma migrate deploy...')
 const first = run('npx', ['prisma', 'migrate', 'deploy', '--schema', SCHEMA])
 if (first === 0) {
   console.log('[MIGRATE] migrate deploy OK.')
+  applyRls()
   process.exit(0)
 }
 
@@ -113,5 +133,7 @@ if (confirm !== 0) {
   console.error('[MIGRATE] FATAL: migrate deploy still failing after baseline.')
   process.exit(1)
 }
-console.log('[MIGRATE] Migration history baselined — all migrations applied. DONE.')
+console.log('[MIGRATE] Migration history baselined — all migrations applied.')
+applyRls()
+console.log('[MIGRATE] DONE.')
 process.exit(0)
