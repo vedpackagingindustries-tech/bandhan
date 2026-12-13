@@ -10,26 +10,30 @@
 --   • Sensitive tables: NO policy = DENY ALL for anon/authenticated
 -- ═══════════════════════════════════════════════════════════
 
--- ── 1. Enable RLS on EVERY public table (idempotent by nature) ──
+-- ── 1. Enable RLS on EVERY public table (dynamic — auto-covers future tables) ──
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY[
-    'Role','Permission','RolePermission','User','Gotra','Profile','OtpVerification',
-    'Approval','Membership','Media','Notification','ContactRequest','AuditLog',
-    'SecurityEvent','LoginHistory','UserSession','Advertisement','AppointmentRequest',
-    'MembershipPlan','Location','MatrimonyProfile','Job','JobApplication','Business',
-    'Directory','Report','UserBlock','Payment','Favourite','ConnectionRequest',
-    'ModuleSubscription','PremiumShowcase','AdCampaign','SystemConfiguration',
-    'AIProviderConfig','AIRequest','AIResult','AIRecommendation','MatchScore'
-  ]
+  FOR t IN
+    SELECT tablename FROM pg_tables
+    WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
   LOOP
-    IF EXISTS (SELECT 1 FROM information_schema.tables
-               WHERE table_schema = 'public' AND table_name = t) THEN
-      EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    END IF;
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
   END LOOP;
 END $$;
+
+-- ── 1b. REMOVE legacy over-permissive policies (hardening, idempotent) ──
+-- These date from the first RLS draft and are deliberately revoked:
+--   • audit_read_authenticated / security_events_read_authenticated:
+--       any authenticated role could read audit/security data → deny-by-default now.
+--   • users_own_data (User, FOR ALL): with future Supabase Auth JWTs it would let
+--       a user modify own row incl. roleId → privilege-escalation risk.
+--   • users_own_otp (OtpVerification SELECT): user could read own OTP codes →
+--       self-approval/takeover path. OTP table must be app-only.
+DROP POLICY IF EXISTS "audit_read_authenticated" ON "AuditLog";
+DROP POLICY IF EXISTS "security_events_read_authenticated" ON "SecurityEvent";
+DROP POLICY IF EXISTS "users_own_data" ON "User";
+DROP POLICY IF EXISTS "users_own_otp" ON "OtpVerification";
 
 -- ── 2. Public read policies (anon: only genuinely public, active data) ──
 DO $$
