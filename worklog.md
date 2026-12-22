@@ -437,3 +437,10 @@ Stage Summary:
 - Sandbox→Supabase TCP (6543/5432) दोनों blocked (production app की DB UP थी — सिर्फ sandbox egress ब्लॉक), इसलिए Nov-24 के db-probe pattern पर अस्थायी secret-gated /api/v1/admin/ops/one-time-reset route deploy किया (hard-allowlist: केवल owner email; BANDHUN_SETUP_SECRET mask होने से RECOVERY_KEY env + dual-secret check; SecurityEvent लॉग).
 - Reset applied → login 200 verified → route DELETE + clean redeploy (one-time-reset 404 पुष्ट) + RECOVERY_KEY env deleted + local secret copies shredded → smoke 89/89.
 - नया password owner को chat में सौंपा (change की सलाह सहित). Commits: ops tooling only.
+
+## 2026-12-22 (बाद में) — Predefined Super Admin credentials हटे, fresh /admin/setup से शुरुआत
+- Owner के स्पष्ट निर्देश पर: दोनों predefined SUPER_ADMIN खाते (vedpackagingindustries@gmail.com, ipgroup2002@gmail.com) अस्थायी secret-gated /api/v1/admin/ops/one-time-cleanup route से DELETE किए (hard email-allowlist + role-SUPER_ADMIN double check; dependents explicit-cleanup; admin@bandhan.com व sociallokofficial अछूते). Route हटाया (अब 404), smoke 89/89.
+- /api/v1/admin/bootstrap PERMANENTLY DISABLED: POST हमेशा 403 + SecurityEvent, GET हमेशा bootstrapAvailable:false — पुराना unguarded "first claim wins" path समाप्त; अब केवल secret-gated /admin/setup wizard ही पहला admin बना सकता है.
+- BANDHUN_SETUP_SECRET ROTATED (नया value owner को wizard के लिए सौंपा गया; rotate के बाद admin बनते ही wizard स्थायी बंद — secret inert).
+- Fresh-state live पुष्टि: GET /api/v1/admin/setup → {setupAvailable:true, adminExists:false, secretConfigured:true}; bootstrap POST → 403; one-time-cleanup → 404.
+- Deploy chain: jko2a9rzv (cleanup+bootstrap fix) → knn546gdq (clean). GitHub push: bootstrap-disable commit.
