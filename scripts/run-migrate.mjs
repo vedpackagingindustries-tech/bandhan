@@ -115,39 +115,40 @@ if (CONN_FAIL.test(firstOut)) {
   process.exit(0)
 }
 
-// ── P3005 / no-migration-history self-healing ──────────────────
-console.log('[MIGRATE] migrate deploy failed with a schema/history error (expected P3005 if DB predates migration history).')
-console.log('[MIGRATE] Self-healing: applying additive DDL directly, then baselining history.')
-
-const migrations = listMigrations()
-if (migrations.length === 0) {
-  console.error('[MIGRATE] FATAL: no migrations found to baseline.')
-  process.exit(1)
-}
-
-for (const name of migrations) {
-  const sqlFile = path.join('prisma', 'migrations', name, 'migration.sql')
-  console.log(`[MIGRATE] Applying additive DDL for ${name} via db execute (idempotent)...`)
-  const applied = run('npx', ['prisma', 'db', 'execute', '--schema', SCHEMA, '--file', sqlFile])
-  if (applied !== 0) {
-    console.error(`[MIGRATE] FATAL: could not apply DDL for ${name}.`)
-    process.exit(1)
+// ── Schema/history error recovery ──────────────────────────────
+// migrate deploy failed but the DB is reachable. Cases:
+//   1. FRESH DB (no base tables — schema was historically created via
+//      `db push`, migrations folder holds only additive deltas):
+//      prisma db push lays down the FULL current schema (non-destructive —
+//      without --accept-data-loss it REFUSES destructive changes), then we
+//      baseline the migration history so future deploys are clean.
+//   2. DB with full schema but missing/partial history: db push converges
+//      to the same schema (no-op/additive), then baseline.
+//   3. db push would need destructive changes (real drift): refuse → warn
+//      and continue the deploy with the existing schema (fail-open, same
+//      philosophy as applyRls).
+console.log('[MIGRATE] Schema/history error — running prisma db push (non-destructive full-schema recovery)...')
+const push = spawnSync('npx', ['prisma', 'db', 'push', '--skip-generate', '--schema', SCHEMA], { encoding: 'utf8' })
+const pushOut = `${push.stdout || ''}\n${push.stderr || ''}`
+if (pushOut.trim()) console.log(pushOut.trim().slice(-1200))
+if (push.status === 0) {
+  console.log('[MIGRATE] db push OK — full schema in place.')
+  for (const name of listMigrations()) {
+    console.log(`[MIGRATE] Baseline history for ${name} (resolve --applied)...`)
+    const resolved = run('npx', ['prisma', 'migrate', 'resolve', '--schema', SCHEMA, '--applied', name])
+    if (resolved !== 0) {
+      // Entry may already exist (e.g. recorded as failed by a prior attempt) — resolve clears both; non-fatal either way.
+      console.warn(`[MIGRATE] resolve for ${name} returned ${resolved} (may already be recorded) — continuing.`)
+    }
   }
-  console.log(`[MIGRATE] Baseline history for ${name} (resolve --applied)...`)
-  const resolved = run('npx', ['prisma', 'migrate', 'resolve', '--schema', SCHEMA, '--applied', name])
-  if (resolved !== 0) {
-    // Entry may already exist from a previous partial attempt — non-fatal.
-    console.warn(`[MIGRATE] resolve for ${name} returned ${resolved} (may already be recorded) — continuing.`)
+  console.log('[MIGRATE] Re-running prisma migrate deploy to confirm clean state...')
+  const confirm = run('npx', ['prisma', 'migrate', 'deploy', '--schema', SCHEMA])
+  if (confirm !== 0) {
+    console.warn('[MIGRATE] WARN: migrate deploy still not fully clean after baseline — continuing deploy (fail-open).')
   }
+  applyRls()
+  console.log('[MIGRATE] DONE (full-schema recovery path).')
+  process.exit(0)
 }
-
-console.log('[MIGRATE] Re-running prisma migrate deploy to confirm clean state...')
-const confirm = run('npx', ['prisma', 'migrate', 'deploy', '--schema', SCHEMA])
-if (confirm !== 0) {
-  console.error('[MIGRATE] FATAL: migrate deploy still failing after baseline.')
-  process.exit(1)
-}
-console.log('[MIGRATE] Migration history baselined — all migrations applied.')
-applyRls()
-console.log('[MIGRATE] DONE.')
+console.warn('[MIGRATE] WARN: db push could not converge without destructive changes — continuing deploy with the existing schema (fail-open).')
 process.exit(0)
