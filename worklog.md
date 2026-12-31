@@ -463,3 +463,23 @@ Stage Summary:
 - LIVE पुष्टि: GET /api/v1/admin/setup → {setupAvailable:true, secretConfigured:true, adminExists:false}; gates: no-secret 403, wrong-secret 403, valid-secret+invalid-payload 400 (nothing created); bootstrap 403; smoke 89/89 PASS.
 - restore-pilot cron deleted; daily keep-alive cron (10:05 IST) अब नए project को active रखेगा.
 - Original paused project + उसका data (admin@bandhan.com का content, users) अछूता — owner जब चाहे dashboard से restore करे; तब data merge या env वापसी possible.
+
+## 2026-12-31 (सबसे देर) — पूर्ण E2E + Security audit (owner आदेश: "har button har ui har ux… world top class")
+- खोज: नया Supabase project live था, owner ने wizard से Super Admin बना लिया (setupAvailable:false, adminExists:true) — wizard permanently locked सत्यापित।
+- 259 स्वचालित live-HTTP परीक्षण (4 नए/पुराने suites: e2e-full-suite.py 91, e2e-security-suite.py 49, e2e-verify-part3.py 30, comprehensive-smoke-test.py 89/89) + ब्राउज़र UI/UX walkthrough (desktop+mobile, 0 console errors) + static (tsc 0, eslint 0 errors/19 documented warns, npm audit 9→0, build PASS standalone)।
+- 9 दोष मिले और सभी ठीक (commit 2233d6c pushed):
+  D1 CRITICAL: /api/v1/admin/ops/analytics requireAuth-only → requireSuperAdmin (admin matrix user-token probe से पकड़ा);
+  D2 CRITICAL: register का latent first-user→SUPER_ADMIN path हटाया (self-registration अब हमेशा FREE_USER);
+  D3 HIGH: npm audit 9→0 vulnerabilities (cross-spawn critical ठीक; uuid/unzipper overrides 11.1.1/0.12.5);
+  D4: 1.1MB field-value स्वीकृत था → नया src/lib/validate.ts length caps (directory/business/jobs/matrimony);
+  D5: matrimony DOB validation (वास्तविक तिथि + आयु ≥18);
+  D6: गोत्र truncation 50/93 → UI limit=200 + route cap 200 (matrimony Filters dropdown fix);
+  D7: register email/phone format validation;
+  D8: NotificationBell TDZ reorder (useCallback);
+  D9: exceljs → serverExternalPackages (unzipper 0.12.5 का aws-sdk require Turbopack तोड़ता था) — standalone trace + runtime writeBuffer सत्यापित।
+- Rate-limit lifecycle सिद्ध: OTP 429@6, login 423 (30-min lock) → recovery; lockout UI message ब्राउज़र में दिखा।
+- Admin matrix: 59 route files — unauth open=0; user-token से सिर्फ D1 खुला था (ठीक); setup wizard gates (no-secret/wrong-secret 403) live सत्यापित।
+- IDOR 3/3 blocked; SQLi/XSS/traversal/NoSQL probes सब graceful; mass-assignment अनदेखी; upload guards (PHP/HTML) कार्यशील।
+- बड़ा product-finding (P1-निर्णय): content-creation UI अनुपस्थित — APIs (matrimony profile, business, directory, job-post) काम करते हैं पर frontend में forms नहीं; user-facing POST केवल 4 (jobs/apply, favourites, payments, connect)। Owner phase-2 निर्णय के लिए documented।
+- Report: download/Bandhan_E2E_Security_Test_Report_31Dec2026.docx (Template-C, R1 cover, TOC, postcheck 0 errors)।
+- शेष: deploy (2233d6c) owner token/auto-deploy से — etag अपरिवर्तित पुष्टि auto-deploy जुड़ा नहीं; परीक्षण-डेटा सफ़ाई सूची report परिशिष्ट A में; OBS-1 हीरो-CTA transient overlap documented।
