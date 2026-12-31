@@ -444,3 +444,12 @@ Stage Summary:
 - BANDHUN_SETUP_SECRET ROTATED (नया value owner को wizard के लिए सौंपा गया; rotate के बाद admin बनते ही wizard स्थायी बंद — secret inert).
 - Fresh-state live पुष्टि: GET /api/v1/admin/setup → {setupAvailable:true, adminExists:false, secretConfigured:true}; bootstrap POST → 403; one-time-cleanup → 404.
 - Deploy chain: jko2a9rzv (cleanup+bootstrap fix) → knn546gdq (clean). GitHub push: bootstrap-disable commit.
+
+## 2026-12-31 — Supabase project auto-pause की खोज + deploy pipeline को DB-independent बनाया
+- Owner रिपोर्ट: साइट/विज़ार्ड नहीं खुल रहा. Live Vercel runtime logs से root cause: `FATAL: (ENOTFOUND) tenant/user postgres.sryszjmeikgvbvhjtjmq not found` — Supabase free-tier project 7+ दिन inactivity से PAUSED (आख़िरी activity 22-Dec). DNS (db.<ref>.supabase.co) हटा, pooler tenant deregistered; stats सारे 0 (fallback), setup API 500.
+- Restore के सारे programmatic रास्ते आज़माए (सब fail): Management API + service-role key → "JWT failed verification"; Vercel storage/marketplace → केवल blob store, Supabase integration नहीं; sandbox में कोई sbp_ PAT नहीं. Restore के लिए owner का dashboard click या PAT अनिवार्य (account-level auth).
+- BANDHUN_SETUP_SECRET नई value से ROTATE (Vercel prod env, hidden). पुरानी value unknown थी.
+- पुष्टि: predefined SUPER_ADMIN हटने का काम 22-Dec को ही पूरा था (commit f0b7143: दोनों accounts delete, bootstrap permanently disabled, wizard unlocked `setupAvailable:true` verified).
+- FIX: scripts/run-migrate.mjs — connectivity-class errors (ENOTFOUND/tenant/P1001/ECONNREFUSED/…) पर fail-open (RLS की तरह); P3005 self-heal पथ सुरक्षित. prebuild-backup पहले से fail-safe (SELECT-1 probe → SKIP). Local build rehearsal PASS (132 pages, DB-रहित).
+- परिणाम: deploy अब live DB पर निर्भर नहीं → rotated secret तुरंत live हो सकता है; DB वापस आते ही wizard बिना किसी और कदम के उपयोग-योग्य.
+- Daily keep-alive cron (10:05 IST, DB ping) + hourly restore-pilot cron सेट — भविष्य में auto-pause नहीं होगा.

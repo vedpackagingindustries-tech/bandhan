@@ -94,15 +94,29 @@ if (!reachable) {
 }
 
 console.log('[MIGRATE] Database reachable — running prisma migrate deploy...')
-const first = run('npx', ['prisma', 'migrate', 'deploy', '--schema', SCHEMA])
-if (first === 0) {
+const firstRun = spawnSync('npx', ['prisma', 'migrate', 'deploy', '--schema', SCHEMA], { encoding: 'utf8' })
+const firstOut = `${firstRun.stdout || ''}\n${firstRun.stderr || ''}`
+if (firstOut.trim()) console.log(firstOut.trim().slice(-1500))
+if (firstRun.status === 0) {
   console.log('[MIGRATE] migrate deploy OK.')
   applyRls()
   process.exit(0)
 }
 
+// ── Connectivity-class failures (paused project, tenant deregistered,
+//    transient network) → fail-open, same philosophy as applyRls().
+//    The schema is additive/idempotent and was applied on earlier deploys;
+//    the next deploy against a live DB re-runs everything harmlessly. ──
+const CONN_FAIL = /ENOTFOUND|tenant\/user|P1001|Can't reach database server|Connection refused|ECONNREFUSED|ETIMEDOUT|connection terminated|too many connections|Server has closed the connection|FATAL:.*(does not exist|not allowed|terminating)/i
+if (CONN_FAIL.test(firstOut)) {
+  console.warn('[MIGRATE] WARN: database paused/unreachable at session layer (pooler tenant missing or connection refused).')
+  console.warn('[MIGRATE] Skipping migrations for this build (fail-open by design) — deploy continues.')
+  console.warn('[MIGRATE] The next deploy with a live database will run migrations + RLS self-heal automatically.')
+  process.exit(0)
+}
+
 // ── P3005 / no-migration-history self-healing ──────────────────
-console.log('[MIGRATE] migrate deploy failed (expected P3005 if DB predates migration history).')
+console.log('[MIGRATE] migrate deploy failed with a schema/history error (expected P3005 if DB predates migration history).')
 console.log('[MIGRATE] Self-healing: applying additive DDL directly, then baselining history.')
 
 const migrations = listMigrations()
