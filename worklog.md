@@ -453,3 +453,13 @@ Stage Summary:
 - FIX: scripts/run-migrate.mjs — connectivity-class errors (ENOTFOUND/tenant/P1001/ECONNREFUSED/…) पर fail-open (RLS की तरह); P3005 self-heal पथ सुरक्षित. prebuild-backup पहले से fail-safe (SELECT-1 probe → SKIP). Local build rehearsal PASS (132 pages, DB-रहित).
 - परिणाम: deploy अब live DB पर निर्भर नहीं → rotated secret तुरंत live हो सकता है; DB वापस आते ही wizard बिना किसी और कदम के उपयोग-योग्य.
 - Daily keep-alive cron (10:05 IST, DB ping) + hourly restore-pilot cron सेट — भविष्य में auto-pause नहीं होगा.
+
+## 2026-12-31 (देर) — Fresh Supabase project से साइट पूरी तरह LIVE
+- Owner ने Supabase PAT दिया — जाँच: token org "ipgroup" का, जिसमें केवल krishnakunj (INACTIVE); Bandhan project (sryszjmeikgvbvhjtjmq) इसी अकाउंट में नहीं → restore API privilege-error. दूसरे account का इंतज़ार न करते हुए owner के "जो हो वो कर दो" निर्देश पर fresh path चुना.
+- Management API से NEW project "bandhan-connect" बनाया (ref: inuucnuhkitanozyagnv, ap-south-1, free plan, ACTIVE_HEALTHY); public bucket bandhan-media बनाया; legacy service_role key लिया.
+- Vercel env swap (production): DATABASE_URL, DIRECT_URL, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY → नए project के values. पुराने values .env.production-original (600, gitignored) में सुरक्षित — old project restore होने पर वापसी/merge के लिए.
+- run-migrate.mjs में full-schema recovery path: migrations folder में केवल additive delta है (base schema कभी db push से बना था) — fresh DB पर migrate deploy P3018/P3009 में fail होता था. अब: db push (non-destructive, refuse-destructive) → history baseline → confirm migrate → RLS. Deploy dpl 1iy78xqhj में सब clean.
+- Seed: scripts/seed-gotra.js चलाया — 93 official gotras.
+- LIVE पुष्टि: GET /api/v1/admin/setup → {setupAvailable:true, secretConfigured:true, adminExists:false}; gates: no-secret 403, wrong-secret 403, valid-secret+invalid-payload 400 (nothing created); bootstrap 403; smoke 89/89 PASS.
+- restore-pilot cron deleted; daily keep-alive cron (10:05 IST) अब नए project को active रखेगा.
+- Original paused project + उसका data (admin@bandhan.com का content, users) अछूता — owner जब चाहे dashboard से restore करे; तब data merge या env वापसी possible.
