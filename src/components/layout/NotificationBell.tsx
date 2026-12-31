@@ -40,11 +40,29 @@ export function NotificationBell() {
   const token = mounted ? getToken() : null
 
   // Fetch notifications when panel opens
+  // (e2e audit 2026-12-31: fetchNotifications was declared AFTER this effect
+  // — TDZ-ordering lint error; moved above all consumers.)
+  const fetchNotifications = useCallback(async () => {
+    if (!token) return
+    setLoading(true)
+    try {
+      const res = await fetch('/api/v1/notifications?limit=20', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      if (res.ok) {
+        const data = await res.json()
+        setNotifications(data.data?.items || [])
+        setUnreadCount(data.data?.unreadCount || 0)
+      }
+    } catch {}
+    setLoading(false)
+  }, [token])
+
   useEffect(() => {
     if (open && token) {
       fetchNotifications()
     }
-  }, [open, token])
+  }, [open, token, fetchNotifications])
 
   // Poll unread count every 30s
   useEffect(() => {
@@ -66,22 +84,6 @@ export function NotificationBell() {
     const interval = setInterval(fetchUnread, 30000)
     return () => clearInterval(interval)
   }, [token])
-
-  const fetchNotifications = async () => {
-    if (!token) return
-    setLoading(true)
-    try {
-      const res = await fetch('/api/v1/notifications?limit=20', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setNotifications(data.data?.items || [])
-        setUnreadCount(data.data?.unreadCount || 0)
-      }
-    } catch {}
-    setLoading(false)
-  }
 
   const markAsRead = async (id: string) => {
     if (!token) return

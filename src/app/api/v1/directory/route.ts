@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { success, error, serverError, getClientInfo } from '@/lib/api-response'
 import { requireAuth, parsePagination, paginate } from '@/lib/auth-middleware'
 import { logAudit } from '@/lib/audit'
+import { checkLengths } from '@/lib/validate'
 import { NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
@@ -47,6 +48,19 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { name, description, category, type, address, districtId, cityId, phone, email, website, memberCount } = body
     if (!name) return error('Organization name is required')
+
+    // Length caps (e2e audit 2026-12-31: 1.1 MB name was stored successfully)
+    const capErr = checkLengths(body, [
+      { key: 'name', max: 150, label: 'Organization name' },
+      { key: 'description', max: 2000, label: 'Description' },
+      { key: 'address', max: 300, label: 'Address' },
+      { key: 'phone', max: 20, label: 'Phone' },
+      { key: 'email', max: 200, label: 'Email' },
+      { key: 'website', max: 300, label: 'Website' },
+      { key: 'category', max: 50, label: 'Category' },
+      { key: 'type', max: 50, label: 'Type' },
+    ])
+    if (capErr) return error(capErr, 400)
 
     const { ipAddress, userAgent } = getClientInfo(request)
     const memberCountStr = memberCount != null && memberCount !== '' ? String(memberCount).trim() : undefined

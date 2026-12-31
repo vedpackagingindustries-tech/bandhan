@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { requireAuth } from '@/lib/auth-middleware'
+import { requireSuperAdmin } from '@/lib/auth-middleware'
 import { success, serverError } from '@/lib/api-response'
 import { NextRequest } from 'next/server'
 
@@ -16,11 +16,14 @@ let cache: AnalyticsCache | null = null
 const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 
 // ═══════════════════════════════════════════════════════════
-// GET — Real-time community analytics (requireAuth — any logged-in user)
+// GET — Real-time community analytics (requireSuperAdmin — admin-only)
+// SECURITY: e2e audit 2026-12-31 found this route reachable by ANY logged-in
+// user (plain requireAuth) while every sibling /admin/ops/* route is
+// super-admin-gated. Unified to requireSuperAdmin for parity.
 // ═══════════════════════════════════════════════════════════
 export async function GET(request: NextRequest) {
   try {
-    const result = await requireAuth(request)
+    const result = await requireSuperAdmin(request)
     if (result.error) return result.error
 
     const sp = request.nextUrl.searchParams

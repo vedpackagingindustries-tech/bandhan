@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { success, error, unauthorized, forbidden, getClientInfo } from '@/lib/api-response'
 import { requireAuth, requireAdmin, parsePagination, paginate } from '@/lib/auth-middleware'
 import { logAudit } from '@/lib/audit'
+import { checkLengths } from '@/lib/validate'
 import { NextRequest } from 'next/server'
 
 /** GET /api/v1/jobs — List ACTIVE jobs with filters */
@@ -72,6 +73,20 @@ export async function POST(request: NextRequest) {
       contactEmail, contactPhone, applyUrl, expiresAt } = body
 
     if (!title || !description) return error('Title and description are required')
+
+    // Length caps (e2e audit 2026-12-31)
+    const capErr = checkLengths(body, [
+      { key: 'title', max: 150, label: 'Job title' },
+      { key: 'description', max: 5000, label: 'Job description' },
+      { key: 'location', max: 150, label: 'Location' },
+      { key: 'education', max: 150, label: 'Education' },
+      { key: 'contactEmail', max: 200, label: 'Contact email' },
+      { key: 'contactPhone', max: 20, label: 'Contact phone' },
+      { key: 'applyUrl', max: 500, label: 'Apply URL' },
+      { key: 'category', max: 50, label: 'Category' },
+      { key: 'type', max: 50, label: 'Type' },
+    ])
+    if (capErr) return error(capErr, 400)
 
     const { ipAddress, userAgent } = getClientInfo(request)
 

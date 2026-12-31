@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { success, error, serverError, getClientInfo } from '@/lib/api-response'
 import { requireAuth, parsePagination, paginate } from '@/lib/auth-middleware'
 import { logAudit } from '@/lib/audit'
+import { checkLengths } from '@/lib/validate'
 import { NextRequest } from 'next/server'
 
 /** GET /api/v1/business — List ACTIVE businesses with filters */
@@ -58,6 +59,20 @@ export async function POST(request: NextRequest) {
     const { name, description, category, services, type, address, districtId, cityId,
       phone, email, website, gstNumber, workingHours, foundedYear, employeeCount } = body
     if (!name) return error('Business name is required')
+
+    // Length caps (e2e audit 2026-12-31)
+    const capErr = checkLengths(body, [
+      { key: 'name', max: 150, label: 'Business name' },
+      { key: 'description', max: 3000, label: 'Description' },
+      { key: 'address', max: 300, label: 'Address' },
+      { key: 'phone', max: 20, label: 'Phone' },
+      { key: 'email', max: 200, label: 'Email' },
+      { key: 'website', max: 300, label: 'Website' },
+      { key: 'gstNumber', max: 20, label: 'GST number' },
+      { key: 'category', max: 50, label: 'Category' },
+      { key: 'type', max: 50, label: 'Type' },
+    ])
+    if (capErr) return error(capErr, 400)
 
     const { ipAddress, userAgent } = getClientInfo(request)
 

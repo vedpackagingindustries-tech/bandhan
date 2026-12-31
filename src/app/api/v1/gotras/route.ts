@@ -5,8 +5,10 @@ import { NextRequest } from 'next/server'
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '50')
+    const page = parseInt(searchParams.get('page') || '1') || 1
+    // Cap limit (e2e audit 2026-12-31): unparsed/uncapped limit allowed
+    // arbitrary take sizes; master list is small, 200 is a safe ceiling.
+    const limit = Math.min(200, Math.max(1, parseInt(searchParams.get('limit') || '200') || 200))
     const search = searchParams.get('search') || ''
 
     const where = search

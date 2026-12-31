@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { success, error, serverError, getClientInfo } from '@/lib/api-response'
 import { requireAuth } from '@/lib/auth-middleware'
 import { logAudit } from '@/lib/audit'
+import { checkLengths, validateDateOfBirth } from '@/lib/validate'
 import { NextRequest } from 'next/server'
 
 /**
@@ -52,6 +53,25 @@ export async function POST(request: NextRequest) {
       gotraId,
       submitForApproval,
     } = body
+
+    // ─── Input sanity (e2e audit 2026-12-31) ───
+    // 'not-a-date' was stored verbatim and no age floor existed — a matrimony
+    // platform must enforce a real birth date and a minimum age.
+    const dobErr = validateDateOfBirth(dateOfBirth, 18)
+    if (dobErr) return error(dobErr, 400)
+    const capErr = checkLengths(body, [
+      { key: 'aboutMe', max: 2000, label: 'About me' },
+      { key: 'familyDescription', max: 2000, label: 'Family description' },
+      { key: 'partnerPreferences', max: 2000, label: 'Partner preferences' },
+      { key: 'fatherName', max: 100, label: "Father's name" },
+      { key: 'motherName', max: 100, label: "Mother's name" },
+      { key: 'village', max: 150, label: 'Village' },
+      { key: 'education', max: 150, label: 'Education' },
+      { key: 'occupation', max: 100, label: 'Occupation' },
+      { key: 'height', max: 10, label: 'Height' },
+      { key: 'weight', max: 10, label: 'Weight' },
+    ])
+    if (capErr) return error(capErr, 400)
 
     // Validate gotraId if provided
     if (gotraId) {

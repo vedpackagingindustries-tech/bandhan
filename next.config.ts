@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   output: 'standalone',
-  serverExternalPackages: ['@prisma/client', '@prisma/client/default'],
+  // exceljs external (2026-12-31 audit): its transitive unzipper@^0.12.5 has a
+  // non-optional require('@aws-sdk/client-s3') that Turbopack cannot resolve
+  // (the package is never bundled with aws-sdk installed). Keep exceljs out of
+  // the bundle; it is traced into standalone output and required at runtime.
+  serverExternalPackages: ['@prisma/client', '@prisma/client/default', 'exceljs'],
   reactStrictMode: true,
   images: {
     unoptimized: true,

@@ -42,7 +42,10 @@ export function MatrimonyContent({ onOpenDetail, onAuthRequired, showAdvanced, s
     // API returns paginated `{ items: [...] }` (NOT `{ gotras }` / `{ locations }`)
     // — mismatch here previously set state to undefined and crashed the
     // Filters modal with "Cannot read properties of undefined (reading 'map')".
-    apiGet<{ items: GotraItem[]; total: number }>('/gotras').then(r => { if (r.ok) setGotras(r.data?.items ?? []) })
+    // e2e audit 2026-12-31: default limit=50 truncated the 93-gotra master
+    // list — the Filters dropdown silently hid 43 official gotras. Fetch the
+    // full master list explicitly (endpoint caps limit at a safe maximum).
+    apiGet<{ items: GotraItem[]; total: number }>('/gotras', { limit: 200 }).then(r => { if (r.ok) setGotras(r.data?.items ?? []) })
     apiGet<{ items: LocationItem[] }>('/locations', { level: 'DISTRICT' }).then(r => { if (r.ok) setDistricts(r.data?.items ?? []) })
   }, [])
 

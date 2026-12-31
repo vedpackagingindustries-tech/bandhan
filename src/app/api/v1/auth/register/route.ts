@@ -31,6 +31,21 @@ export async function POST(request: NextRequest) {
       return error('Invalid registration category')
     }
 
+    // Format checks (e2e audit 2026-12-31): any string was accepted as an
+    // email/phone, letting junk rows enter the users table.
+    if (email) {
+      const emailStr = String(email).trim()
+      if (emailStr.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailStr)) {
+        return error('Please provide a valid email address')
+      }
+    }
+    if (phone) {
+      const phoneStr = String(phone).replace(/[^\d]/g, '')
+      if (phoneStr.length < 10 || phoneStr.length > 13) {
+        return error('Please provide a valid phone number (10-13 digits)')
+      }
+    }
+
     const identifier = email || phone!
 
     // ─── Rate Limiting (persistent via Vercel KV) ───
@@ -63,26 +78,18 @@ export async function POST(request: NextRequest) {
     const passwordHash = await hashPassword(password)
 
     // ─── Determine Role ───
-    // First user to register automatically becomes SUPER_ADMIN
-    const existingUserCount = await db.user.count()
-    const isFirstUser = existingUserCount === 0
-
-    let role
-    if (isFirstUser) {
-      // Create SUPER_ADMIN role if needed, and assign to first user
-      role = await db.role.upsert({
-        where: { name: 'SUPER_ADMIN' },
-        update: {},
-        create: { name: 'SUPER_ADMIN', displayName: 'Super Admin', level: 100, description: 'First user — full system access' },
-      })
-    } else {
-      // Ensure FREE_USER role exists
-      role = await db.role.upsert({
-        where: { name: 'FREE_USER' },
-        update: {},
-        create: { name: 'FREE_USER', displayName: 'Free User', level: 0, description: 'Standard free user' },
-      })
-    }
+    // SECURITY (e2e audit 2026-12-31): self-registration MUST never mint a
+    // SUPER_ADMIN. The legacy "first user becomes SUPER_ADMIN" path was a
+    // latent privilege-escalation hole — if the user table ever reached 0
+    // (admin deleted / fresh DB), the next visitor to hit /register would
+    // silently gain full system control. The ONLY path to the first admin is
+    // the secret-gated /admin/setup wizard. Every self-registered account is
+    // FREE_USER.
+    const role = await db.role.upsert({
+      where: { name: 'FREE_USER' },
+      update: {},
+      create: { name: 'FREE_USER', displayName: 'Free User', level: 0, description: 'Standard free user' },
+    })
 
     // ─── Create User ───
     // AUTO-ACTIVATE: every self-registered account starts ACTIVE so the
@@ -97,7 +104,7 @@ export async function POST(request: NextRequest) {
         phone: phone || null,
         passwordHash,
         status: 'ACTIVE',
-        membershipTier: isFirstUser ? 'ELITE' : 'FREE',
+        membershipTier: 'FREE',
         registrationCategory: category || 'GENERAL',
         roleId: role.id,
         acceptedTerms: true,
